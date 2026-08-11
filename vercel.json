@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "cleanUrls": true,
+  "routes": [
+    { "src": "/hermes", "dest": "/academia_hermes.html" },
+    { "src": "/v/hermes/(.*)", "dest": "/academia_hermes.html" },
+    { "src": "/light", "dest": "/light_app.html" },
+    { "src": "/corpus", "dest": "/academia_corpus.html" },
+    { "src": "/aluno", "dest": "/aluno.html" },
+    { "src": "/v/(.*)", "dest": "/aluno.html" },
+    { "handle": "filesystem" }
+  ]
+}

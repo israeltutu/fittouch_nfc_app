@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitTouch — Aproxime-se da informação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A0C10;
+    --surface:#12151B;
+    --surface-2:#181C24;
+    --border:rgba(255,255,255,0.08);
+    --border-strong:rgba(255,255,255,0.14);
+    --text:#EDEEF3;
+    --text-muted:#8A90A0;
+    --text-dim:#5B6072;
+    --violet:#6E5BFF;
+    --violet-soft:rgba(110,91,255,0.16);
+    --teal:#22E6C0;
+    --teal-soft:rgba(34,230,192,0.16);
+    --gradient-signal: linear-gradient(120deg, var(--violet), var(--teal));
+    --radius-lg:24px;
+    --radius-md:16px;
+    --radius-sm:10px;
+    --ease: cubic-bezier(.16,1,.3,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+    position:relative;
+  }
+  ::selection{background:var(--violet-soft);color:var(--text);}
+  h1,h2,h3,.display{font-family:'Space Grotesk',sans-serif;letter-spacing:-0.02em;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  a{color:inherit;text-decoration:none;}
+  img{max-width:100%;display:block;}
+ 
+  /* Noise overlay */
+  .noise{
+    position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0.035;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode:overlay;
+  }
+ 
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px;}
+  @media(min-width:768px){.wrap{padding:0 40px;}}
+ 
+  /* ---------- NAV ---------- */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    padding:16px 0;
+    background:rgba(10,12,16,0.55);
+    backdrop-filter:blur(16px) saturate(140%);
+    -webkit-backdrop-filter:blur(16px) saturate(140%);
+    border-bottom:1px solid transparent;
+    transition:border-color .4s var(--ease), background .4s var(--ease);
+  }
+  nav.scrolled{border-bottom-color:var(--border);}
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;}
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand-mark{width:32px;height:32px;flex-shrink:0;}
+  .brand-text{display:flex;flex-direction:column;line-height:1;}
+  .brand-text .name{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:17px;}
+  .brand-text .company{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.08em;color:var(--text-dim);text-transform:uppercase;margin-top:2px;}
+  .nav-links{display:none;gap:28px;font-size:14px;color:var(--text-muted);}
+  .nav-links a{transition:color .25s;}
+  .nav-links a:hover{color:var(--text);}
+  @media(min-width:900px){.nav-links{display:flex;}}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    font-family:'Inter',sans-serif;font-weight:600;font-size:14px;
+    padding:11px 20px;border-radius:100px;cursor:pointer;border:none;
+    transition:transform .25s var(--ease), box-shadow .25s var(--ease), background .25s;
+    white-space:nowrap;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn-primary{background:var(--gradient-signal);color:#06070A;box-shadow:0 0 0 0 rgba(110,91,255,0);}
+  .btn-primary:hover{box-shadow:0 8px 30px -6px rgba(110,91,255,0.55);transform:translateY(-1px);}
+  .btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border-strong);}
+  .btn-ghost:hover{background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.24);}
+  .btn-sm{padding:9px 16px;font-size:13px;}
+ 
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;min-height:100vh;display:flex;align-items:center;
+    padding:140px 0 80px;overflow:hidden;
+  }
+  .hero-bg{position:absolute;inset:0;z-index:0;overflow:hidden;}
+  .blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:0.55;will-change:transform;}
+  .blob-1{width:520px;height:520px;background:radial-gradient(circle,var(--violet),transparent 70%);top:-160px;left:-120px;animation:drift1 22s ease-in-out infinite alternate;}
+  .blob-2{width:480px;height:480px;background:radial-gradient(circle,var(--teal),transparent 70%);bottom:-200px;right:-140px;animation:drift2 26s ease-in-out infinite alternate;}
+  .blob-3{width:340px;height:340px;background:radial-gradient(circle,#3d3aa8,transparent 70%);top:30%;right:8%;opacity:0.35;animation:drift1 18s ease-in-out infinite alternate-reverse;}
+  @keyframes drift1{0%{transform:translate(0,0) scale(1);}100%{transform:translate(60px,40px) scale(1.12);}}
+  @keyframes drift2{0%{transform:translate(0,0) scale(1);}100%{transform:translate(-50px,-30px) scale(1.08);}}
+  .grid-lines{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.025) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(ellipse 70% 60% at 50% 30%,black,transparent);}
+ 
+  .hero-inner{position:relative;z-index:1;display:grid;grid-template-columns:1fr;gap:56px;align-items:center;}
+  @media(min-width:1000px){.hero-inner{grid-template-columns:1.05fr 0.95fr;}}
+ 
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:0.14em;text-transform:uppercase;
+    color:var(--teal);padding:6px 12px;border:1px solid rgba(34,230,192,0.28);border-radius:100px;
+    background:rgba(34,230,192,0.06);margin-bottom:22px;
+  }
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal);animation:pulseDot 1.8s infinite;}
+  @keyframes pulseDot{0%,100%{opacity:1;}50%{opacity:0.3;}}
+ 
+  .hero h1{font-size:clamp(34px,5.4vw,62px);font-weight:700;line-height:1.06;margin-bottom:22px;}
+  .hero h1 .grad{background:var(--gradient-signal);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .hero p.sub{font-size:clamp(15px,1.6vw,18px);color:var(--text-muted);max-width:520px;line-height:1.6;margin-bottom:34px;}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:46px;}
+ 
+  .hero-stats{display:flex;gap:28px;flex-wrap:wrap;}
+  .hero-stats .stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;}
+  .hero-stats .stat span{font-size:12.5px;color:var(--text-dim);}
+ 
+  /* ---------- TAP SCENE (signature element) ---------- */
+  .tap-scene{
+    position:relative;height:460px;display:flex;align-items:center;justify-content:center;
+  }
+  .tap-stage{position:relative;width:100%;max-width:400px;height:100%;}
+ 
+  .float-card{
+    position:absolute;padding:12px 16px;border-radius:14px;
+    background:rgba(255,255,255,0.055);border:1px solid var(--border-strong);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    font-size:12.5px;box-shadow:0 20px 40px -20px rgba(0,0,0,0.6);
+    animation:floaty 6s ease-in-out infinite;
+  }
+  .float-card b{display:block;font-family:'Space Grotesk',sans-serif;font-size:15px;margin-bottom:2px;}
+  .float-card.c1{top:6%;left:-4%;animation-delay:0s;}
+  .float-card.c2{bottom:10%;left:-2%;animation-delay:1.4s;}
+  .float-card.c3{top:44%;right:-8%;animation-delay:0.7s;}
+  @keyframes floaty{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+ 
+  .tag-node{
+    position:absolute;left:50%;bottom:8%;transform:translateX(-50%);
+    width:46px;height:46px;border-radius:12px;
+    background:var(--surface-2);border:1px solid var(--border-strong);
+    display:flex;align-items:center;justify-content:center;z-index:3;
+  }
+  .tag-node svg{width:20px;height:20px;color:var(--teal);}
+  .ring{
+    position:absolute;left:50%;bottom:8%;transform:translate(-50%,50%);
+    width:46px;height:46px;border-radius:50%;border:1.5px solid var(--teal);
+    opacity:0;pointer-events:none;
+  }
+  .tap-scene.animate .ring{animation:ringPulse 2.6s var(--ease) infinite;}
+  .ring.r1{animation-delay:0s;}
+  .ring.r2{animation-delay:0.65s;}
+  .ring.r3{animation-delay:1.3s;}
+  @keyframes ringPulse{
+    0%{width:46px;height:46px;opacity:0.7;}
+    100%{width:260px;height:260px;opacity:0;}
+  }
+ 
+  .phone{
+    position:absolute;left:50%;top:6%;transform:translateX(-50%);
+    width:172px;height:340px;border-radius:30px;
+    background:linear-gradient(160deg,#1b1f28,#0d0f13);
+    border:1px solid var(--border-strong);
+    box-shadow:0 40px 80px -30px rgba(0,0,0,0.7);
+    padding:8px;z-index:2;
+    transition:transform 1s var(--ease);
+  }
+  .tap-scene.animate .phone{transform:translateX(-50%) translateY(46px);}
+  .phone-screen{
+    width:100%;height:100%;border-radius:22px;background:var(--surface);
+    overflow:hidden;position:relative;display:flex;flex-direction:column;
+  }
+  .phone-notch{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:50px;height:5px;border-radius:4px;background:rgba(255,255,255,0.15);z-index:2;}
+  .screen-idle,.screen-result{position:absolute;inset:0;padding:22px 14px 14px;display:flex;flex-direction:column;transition:opacity .5s var(--ease);}
+  .screen-idle{opacity:1;align-items:center;justify-content:center;text-align:center;gap:10px;}
+  .tap-scene.animate .screen-idle{opacity:0;}
+  .screen-idle svg{width:34px;height:34px;color:var(--text-dim);}
+  .screen-idle p{font-size:11px;color:var(--text-dim);}
+  .screen-result{opacity:0;}
+  .tap-scene.animate .screen-result{opacity:1;transition-delay:.7s;}
+  .sr-thumb{width:100%;height:64px;border-radius:10px;background:linear-gradient(135deg,var(--violet-soft),var(--teal-soft));margin-bottom:10px;position:relative;overflow:hidden;}
+  .sr-thumb::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(100deg,transparent,transparent 8px,rgba(255,255,255,0.06) 8px,rgba(255,255,255,0.06) 9px);}
+  .sr-tag{font-family:'IBM Plex Mono',monospace;font-size:8px;color:var(--teal);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;}
+  .sr-title{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;margin-bottom:8px;}
+  .sr-bar{height:5px;border-radius:3px;background:var(--surface-2);margin-bottom:6px;overflow:hidden;}
+  .sr-bar span{display:block;height:100%;background:var(--gradient-signal);width:0%;transition:width 1.2s var(--ease);}
+  .tap-scene.animate .sr-bar span{width:78%;transition-delay:1s;}
+  .sr-meta{display:flex;gap:6px;margin-top:auto;}
+  .sr-chip{font-size:8px;padding:3px 7px;border-radius:100px;background:var(--surface-2);color:var(--text-muted);}
+ 
+  /* ---------- SECTION SHARED ---------- */
+  section{position:relative;padding:110px 0;}
+  .section-head{max-width:640px;margin-bottom:64px;}
+  .section-head.center{margin-left:auto;margin-right:auto;text-align:center;}
+  .section-head h2{font-size:clamp(26px,3.6vw,40px);font-weight:700;margin-top:14px;line-height:1.15;}
+  .section-head p{color:var(--text-muted);font-size:15.5px;margin-top:14px;line-height:1.6;}
+ 
+  /* ---------- COMO FUNCIONA ---------- */
+  .flow{position:relative;}
+  .flow-line-track{
+    position:absolute;top:29px;left:0;right:0;height:2px;background:var(--border);display:none;
+  }
+  .flow-line-fill{position:absolute;top:0;left:0;height:100%;width:0%;background:var(--gradient-signal);transition:width 1.4s var(--ease);}
+  @media(min-width:900px){.flow-line-track{display:block;}}
+  .flow-steps{display:grid;grid-template-columns:1fr;gap:36px;position:relative;}
+  @media(min-width:900px){.flow-steps{grid-template-columns:repeat(6,1fr);gap:20px;}}
+  .flow-step{opacity:0;transform:translateY(16px);transition:opacity .6s var(--ease),transform .6s var(--ease);}
+  .flow-step.visible{opacity:1;transform:translateY(0);}
+  .flow-num{
+    width:58px;height:58px;border-radius:16px;background:var(--surface-2);
+    border:1px solid var(--border-strong);display:flex;align-items:center;justify-content:center;
+    margin-bottom:18px;position:relative;z-index:2;
+  }
+  .flow-num svg{width:24px;height:24px;color:var(--teal);}
+  .flow-step.visible .flow-num{border-color:var(--teal);box-shadow:0 0 0 4px rgba(34,230,192,0.08);}
+  .flow-step .idx{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--text-dim);letter-spacing:0.08em;margin-bottom:6px;display:block;}
+  .flow-step h4{font-family:'Space Grotesk',sans-serif;font-size:15.5px;font-weight:600;margin-bottom:6px;}
+  .flow-step p{font-size:13px;color:var(--text-muted);line-height:1.55;}
+ 
+  /* ---------- FEATURE GRID ---------- */
+  .feature-grid{display:grid;grid-template-columns:1fr;gap:20px;}
+  @media(min-width:860px){.feature-grid{grid-template-columns:repeat(3,1fr);}}
+  .feature-card{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);
+    padding:26px;display:flex;flex-direction:column;transition:border-color .3s,transform .3s var(--ease);
+  }
+  .feature-card:hover{border-color:var(--border-strong);transform:translateY(-3px);}
+  .feature-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:18px;}
+  .feature-icon.v{background:var(--violet-soft);}
+  .feature-icon.t{background:var(--teal-soft);}
+  .feature-icon svg{width:20px;height:20px;}
+  .feature-icon.v svg{color:var(--violet);}
+  .feature-icon.t svg{color:var(--teal);}
+  .feature-card h4{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:600;margin-bottom:10px;}
+  .feature-card p{font-size:13.8px;color:var(--text-muted);line-height:1.6;margin-bottom:16px;}
+  .tag-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;}
+  .tag-list span{font-size:11px;padding:5px 10px;border-radius:100px;background:var(--surface-2);color:var(--text-muted);}
+ 
+  /* ---------- AI TEASER ---------- */
+  .ai-section{display:grid;grid-template-columns:1fr;gap:48px;align-items:center;}
+  @media(min-width:960px){.ai-section{grid-template-columns:0.9fr 1.1fr;}}
+  .chat-panel{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);
+    padding:24px;display:flex;flex-direction:column;gap:14px;min-height:300px;
+  }
+  .chat-head{display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:4px;}
+  .chat-head .dot{width:8px;height:8px;border-radius:50%;background:var(--teal);}
+  .chat-head span{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.06em;}
+  .bubble{max-width:82%;padding:12px 15px;border-radius:14px;font-size:13.5px;line-height:1.55;opacity:0;transform:translateY(8px);transition:opacity .5s var(--ease),transform .5s var(--ease);}
+  .bubble.visible{opacity:1;transform:translateY(0);}
+  .bubble.user{align-self:flex-end;background:var(--surface-2);border:1px solid var(--border-strong);border-bottom-right-radius:4px;}
+  .bubble.ai{align-self:flex-start;background:linear-gradient(160deg,rgba(110,91,255,0.14),rgba(34,230,192,0.08));border:1px solid rgba(110,91,255,0.24);border-bottom-left-radius:4px;}
+  .bubble.ai .note{display:block;margin-top:8px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--teal);}
+  .typing{display:flex;gap:4px;padding:12px 15px;align-self:flex-start;}
+  .typing span{width:6px;height:6px;border-radius:50%;background:var(--text-dim);animation:typeDot 1.2s infinite;}
+  .typing span:nth-child(2){animation-delay:0.15s;}
+  .typing span:nth-child(3){animation-delay:0.3s;}
+  @keyframes typeDot{0%,100%{opacity:0.25;transform:translateY(0);}50%{opacity:1;transform:translateY(-3px);}}
+ 
+  /* ---------- DASHBOARD TEASER ---------- */
+  .dash-mock{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);
+    padding:22px;
+  }
+  .dash-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+  .dash-top span{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.06em;}
+  .dash-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;}
+  .kpi{background:var(--surface-2);border-radius:12px;padding:12px;}
+  .kpi b{display:block;font-family:'Space Grotesk',sans-serif;font-size:19px;}
+  .kpi span{font-size:10.5px;color:var(--text-dim);}
+  .bars{display:flex;align-items:flex-end;gap:8px;height:110px;}
+  .bars .bar{flex:1;border-radius:6px 6px 0 0;background:var(--gradient-signal);height:4%;transition:height 1s var(--ease);opacity:0.85;}
+  .dash-mock.visible .bars .bar{}
+ 
+  /* ---------- PLANS ---------- */
+  .plans{display:grid;grid-template-columns:1fr;gap:20px;}
+  @media(min-width:900px){.plans{grid-template-columns:repeat(3,1fr);}}
+  .plan{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px;display:flex;flex-direction:column;}
+  .plan.highlight{border-color:var(--violet);background:linear-gradient(160deg,var(--surface),rgba(110,91,255,0.06));position:relative;}
+  .plan.highlight::before{content:'MAIS ESCOLHIDO';position:absolute;top:-11px;left:28px;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.08em;background:var(--gradient-signal);color:#06070A;padding:4px 10px;border-radius:100px;font-weight:600;}
+  .plan h4{font-family:'Space Grotesk',sans-serif;font-size:19px;margin-bottom:6px;}
+  .plan .desc{font-size:13px;color:var(--text-muted);margin-bottom:20px;}
+  .plan ul{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:24px;flex:1;}
+  .plan li{font-size:13.5px;color:var(--text-muted);display:flex;gap:8px;align-items:flex-start;}
+  .plan li svg{width:15px;height:15px;color:var(--teal);flex-shrink:0;margin-top:1px;}
+ 
+  /* ---------- CTA ---------- */
+  .cta-panel{
+    border-radius:32px;padding:64px 32px;text-align:center;position:relative;overflow:hidden;
+    background:linear-gradient(160deg,var(--surface-2),var(--surface));border:1px solid var(--border-strong);
+  }
+  .cta-panel::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,rgba(110,91,255,0.18),transparent 55%),radial-gradient(circle at 75% 80%,rgba(34,230,192,0.14),transparent 55%);}
+  .cta-panel h2{position:relative;font-size:clamp(26px,4vw,42px);margin-bottom:16px;}
+  .cta-panel p{position:relative;color:var(--text-muted);margin-bottom:30px;max-width:460px;margin-inline:auto;}
+  .cta-panel .btn{position:relative;}
+ 
+  /* ---------- CONTACT FORM ---------- */
+  .contact-box{display:grid;grid-template-columns:1fr;gap:40px;}
+  @media(min-width:900px){.contact-box{grid-template-columns:1fr 1fr;}}
+  form{display:flex;flex-direction:column;gap:14px;}
+  input,textarea{
+    background:var(--surface-2);border:1px solid var(--border-strong);border-radius:12px;
+    padding:13px 15px;color:var(--text);font-size:14px;font-family:'Inter',sans-serif;outline:none;
+    transition:border-color .25s;
+  }
+  input:focus,textarea:focus{border-color:var(--violet);}
+  input::placeholder,textarea::placeholder{color:var(--text-dim);}
+  .form-success{display:none;align-items:center;gap:10px;padding:14px 16px;border-radius:12px;background:rgba(34,230,192,0.1);border:1px solid rgba(34,230,192,0.3);font-size:13.5px;color:var(--teal);}
+  .form-success.show{display:flex;}
+  .form-success svg{width:16px;height:16px;flex-shrink:0;}
+ 
+  /* ---------- FOOTER ---------- */
+  footer{border-top:1px solid var(--border);padding:48px 0 32px;}
+  .footer-top{display:flex;flex-direction:column;gap:32px;}
+  @media(min-width:900px){.footer-top{flex-direction:row;justify-content:space-between;}}
+  .footer-cols{display:flex;gap:48px;flex-wrap:wrap;}
+  .footer-col h5{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-dim);margin-bottom:14px;}
+  .footer-col a{display:block;font-size:13.5px;color:var(--text-muted);margin-bottom:10px;transition:color .2s;}
+  .footer-col a:hover{color:var(--text);}
+  .footer-bottom{margin-top:40px;padding-top:24px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--text-dim);}
+  @media(min-width:900px){.footer-bottom{flex-direction:row;justify-content:space-between;}}
+ 
+  .fade-up{opacity:0;transform:translateY(18px);transition:opacity .7s var(--ease),transform .7s var(--ease);}
+  .fade-up.visible{opacity:1;transform:translateY(0);}
+ 
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;}
+  }
+</style>
+</head>
+<body>
+ 
+<div class="noise"></div>
+ 
+<nav id="nav">
+  <div class="wrap nav-inner">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" fill="none">
+        <rect x="3" y="3" width="26" height="26" rx="8" fill="#181C24" stroke="#6E5BFF" stroke-opacity="0.5"/>
+        <circle cx="16" cy="16" r="3" fill="#22E6C0"/>
+        <circle cx="16" cy="16" r="8" stroke="#6E5BFF" stroke-width="1.4" opacity="0.6"/>
+        <circle cx="16" cy="16" r="12" stroke="#22E6C0" stroke-width="1" opacity="0.3"/>
+      </svg>
+      <div class="brand-text">
+        <span class="name">FitTouch</span>
+        <span class="company">VenVelo Hub Tech</span>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="#produto">Produto</a>
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#ia">Inteligência Artificial</a>
+      <a href="#planos">Planos</a>
+      <a href="index.html" style="color: var(--teal); font-weight: bold;">⚡ Testar WebApp & Mapa 3D</a>
+    </div>
+    <a href="#contato" class="btn btn-primary btn-sm">Solicitar demonstração</a>
+  </div>
+</nav>
+ 
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="grid-lines"></div>
+  </div>
+  <div class="wrap hero-inner">
+    <div>
+      <span class="eyebrow"><span class="dot"></span>NFC · QR CODE · IA</span>
+      <h1>Transforme seus equipamentos em <span class="grad">experiências inteligentes.</span></h1>
+      <p class="sub">O FitTouch conecta NFC, QR Code e Inteligência Artificial para oferecer uma experiência inovadora aos alunos, professores e gestores.</p>
+      <div class="hero-cta">
+        <a href="#contato" class="btn btn-primary">Solicitar demonstração</a>
+        <a href="index.html" class="btn btn-ghost">⚡ Testar Protótipo Funcional</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><b>&lt;2s</b><span>resposta da IA por equipamento</span></div>
+        <div class="stat"><b>0</b><span>apps para instalar</span></div>
+        <div class="stat"><b>100%</b><span>navegador, sem fricção</span></div>
+      </div>
+    </div>
+ 
+    <div class="tap-scene" id="tapScene">
+      <div class="tap-stage">
+        <div class="float-card c1"><b>98%</b>satisfação dos alunos</div>
+        <div class="float-card c2"><b>2.4k</b>toques hoje</div>
+        <div class="float-card c3"><b>+40</b>equipamentos conectados</div>
+ 
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="phone-notch"></div>
+            <div class="screen-idle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="2" width="16" height="20" rx="3"/><line x1="10" y1="19" x2="14" y2="19"/></svg>
+              <p>Aproxime o celular<br>da tag FitTouch</p>
+            </div>
+            <div class="screen-result">
+              <span class="sr-tag">Cadeira extensora · 04</span>
+              <div class="sr-thumb"></div>
+              <div class="sr-title">Execução correta</div>
+              <div class="sr-bar"><span></span></div>
+              <div class="sr-meta">
+                <span class="sr-chip">Quadríceps</span>
+                <span class="sr-chip">3×12</span>
+                <span class="sr-chip">Fácil</span>
+              </div>
+            </div>
+          </div>
+        </div>
+ 
+        <span class="ring r1"></span>
+        <span class="ring r2"></span>
+        <span class="ring r3"></span>
+        <div class="tag-node">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12a8 8 0 0 1 16 0"/><path d="M7.5 12a4.5 4.5 0 0 1 9 0"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- COMO FUNCIONA -->
+<section id="como-funciona">
+  <div class="wrap">
+    <div class="section-head fade-up">
+      <span class="eyebrow" style="color:var(--violet);border-color:rgba(110,91,255,0.28);background:rgba(110,91,255,0.06);">O caminho do toque</span>
+      <h2>Da máquina até a resposta, em segundos.</h2>
+      <p>Seis etapas conectam o equipamento físico à orientação certa — sem intermediários, sem aplicativo.</p>
+    </div>
+ 
+    <div class="flow" id="flow">
+      <div class="flow-line-track"><div class="flow-line-fill" id="flowFill"></div></div>
+      <div class="flow-steps">
+        <div class="flow-step"><span class="idx">01</span><div class="flow-num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div><h4>Equipamento</h4><p>Cada máquina se torna um ponto de dados da academia.</p></div>
+        <div class="flow-step"><span class="idx">02</span><div class="flow-num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12a8 8 0 0 1 16 0"/><path d="M7.5 12a4.5 4.5 0 0 1 9 0"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></div><h4>Tag FitTouch</h4><p>NFC e QR Code instalados discretamente no equipamento.</p></div>
+        <div class="flow-step"><span class="idx">03</span><div class="flow-num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6" y="2" width="12" height="20" rx="3"/><line x1="10" y1="19" x2="14" y2="19"/></svg></div><h4>Celular</h4><p>Um toque ou leitura, direto do navegador, sem instalar nada.</p></div>
+        <div class="flow-step"><span class="idx">04</span><div class="flow-num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg></div><h4>Página inteligente</h4><p>Execução, vídeo, séries e contraindicações daquele equipamento.</p></div>
+        <div class="flow-step"><span class="idx">05</span><div class="flow-num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg></div><h4>Inteligência Artificial</h4><p>Perguntas específicas respondidas com o conteúdo aprovado pela academia.</p></div>
+        <div class="flow-step"><span class="idx">06</span><div class="flow-num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg></div><h4>Aluno</h4><p>Treina com autonomia, segurança e orientação constante.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- PRODUTO / FEATURES -->
+<section id="produto">
+  <div class="wrap">
+    <div class="section-head fade-up">
+      <span class="eyebrow">A plataforma</span>
+      <h2>Um ecossistema, não uma etiqueta.</h2>
+      <p>Cada toque alimenta três camadas: a experiência do aluno, o trabalho do professor e a inteligência de dados da academia.</p>
+    </div>
+    <div class="feature-grid">
+      <div class="feature-card fade-up">
+        <div class="feature-icon v"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/></svg></div>
+        <h4>Página por equipamento</h4>
+        <p>Vídeo, passo a passo, músculos ativados, principais erros, contraindicações e treino recomendado — tudo específico daquela máquina.</p>
+        <div class="tag-list"><span>Vídeo</span><span>Anatomia</span><span>Séries & reps</span><span>Variações</span></div>
+      </div>
+      <div class="feature-card fade-up">
+        <div class="feature-icon t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <h4>IA especializada por máquina</h4>
+        <p>Responde apenas com base no conteúdo aprovado da academia e deixa claro quando o caso exige avaliação profissional.</p>
+        <div class="tag-list"><span>Contexto isolado</span><span>Respostas seguras</span><span>Aprovação da academia</span></div>
+      </div>
+      <div class="feature-card fade-up">
+        <div class="feature-icon v"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20V10M11 20V4M18 20v-7"/></svg></div>
+        <h4>Painel da academia</h4>
+        <p>Ranking de equipamentos, horários de pico, mapa de calor e adoção por professor — em tempo real.</p>
+        <div class="tag-list"><span>Multi-tenant</span><span>Relatórios</span><span>Gamificação</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- IA -->
+<section id="ia">
+  <div class="wrap">
+    <div class="ai-section">
+      <div>
+        <span class="eyebrow" style="color:var(--violet);border-color:rgba(110,91,255,0.28);background:rgba(110,91,255,0.06);">Assistente por equipamento</span>
+        <h2 class="fade-up" style="margin-top:14px;">A pergunta certa, no momento certo.</h2>
+        <p class="fade-up" style="color:var(--text-muted);margin-top:14px;line-height:1.65;font-size:15.5px;">
+          O aluno pergunta em linguagem natural — dúvidas de execução, dores, restrições, substituições. A IA responde apenas com o material daquele equipamento, aprovado pela academia, e sinaliza quando o assunto pede um profissional.
+        </p>
+        <div class="tag-list fade-up" style="margin-top:24px;">
+          <span>"Estou fazendo corretamente?"</span>
+          <span>"Tenho dor no ombro"</span>
+          <span>"Qual peso devo usar?"</span>
+          <span>"Posso fazer grávida?"</span>
+        </div>
+      </div>
+      <div class="chat-panel fade-up" id="chatPanel">
+        <div class="chat-head"><span class="dot"></span><span>fitTouch · Cadeira extensora</span></div>
+        <div class="bubble user">Tenho uma dor leve no joelho. Posso usar esse equipamento hoje?</div>
+        <div class="bubble ai">Com dor no joelho, o ideal é reduzir a amplitude e a carga — e não seguir se a dor aumentar durante o movimento.<span class="note">⚠ Recomendamos avaliação com seu professor ou fisioterapeuta antes de continuar.</span></div>
+        <div class="typing" id="typingIndicator"><span></span><span></span><span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- DASHBOARD TEASER -->
+<section>
+  <div class="wrap">
+    <div style="display:grid;grid-template-columns:1fr;gap:48px;align-items:center;" class="dash-grid">
+      <div class="fade-up">
+        <span class="eyebrow">Inteligência de dados</span>
+        <h2 style="margin-top:14px;">Sua academia, em números que fazem sentido.</h2>
+        <p style="color:var(--text-muted);margin-top:14px;line-height:1.65;font-size:15.5px;">Equipamentos mais usados, horários de pico e engajamento por aluno — direto no painel, sem planilhas.</p>
+      </div>
+      <div class="dash-mock fade-up" id="dashMock">
+        <div class="dash-top"><span>Painel · Última semana</span><span style="color:var(--teal);">● Em tempo real</span></div>
+        <div class="dash-kpis">
+          <div class="kpi"><b>42</b><span>Equipamentos</span></div>
+          <div class="kpi"><b>2.4k</b><span>Acessos</span></div>
+          <div class="kpi"><b>318</b><span>Alunos ativos</span></div>
+        </div>
+        <div class="bars" id="bars">
+          <div class="bar" data-h="40"></div>
+          <div class="bar" data-h="70"></div>
+          <div class="bar" data-h="55"></div>
+          <div class="bar" data-h="90"></div>
+          <div class="bar" data-h="65"></div>
+          <div class="bar" data-h="80"></div>
+          <div class="bar" data-h="48"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- PLANOS -->
+<section id="planos">
+  <div class="wrap">
+    <div class="section-head center fade-up" style="margin-left:auto;margin-right:auto;">
+      <span class="eyebrow">Planos</span>
+      <h2>Cresça no ritmo da sua academia.</h2>
+      <p style="margin-left:auto;margin-right:auto;">Do primeiro estúdio à rede com múltiplas unidades.</p>
+    </div>
+    <div class="plans">
+      <div class="plan fade-up">
+        <h4>Starter</h4>
+        <p class="desc">Para academias e estúdios começando a digitalizar equipamentos.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>Até 20 equipamentos com tag</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>Páginas inteligentes ilimitadas</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>Painel básico de acessos</li>
+        </ul>
+        <a href="#contato" class="btn btn-ghost">Falar com o time</a>
+      </div>
+      <div class="plan highlight fade-up">
+        <h4>Professional</h4>
+        <p class="desc">Para academias com múltiplos professores e alto volume de alunos.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>Equipamentos ilimitados</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>IA especializada por equipamento</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>Gamificação e avaliação física</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>Domínio e marca personalizados</li>
+        </ul>
+        <a href="#contato" class="btn btn-primary">Falar com o time</a>
+      </div>
+      <div class="plan fade-up">
+        <h4>Enterprise</h4>
+        <p class="desc">Para redes com múltiplas unidades e integrações próprias.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>Multi-unidade e multi-marca</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>API dedicada e integrações</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>SLA e suporte prioritário</li>
+        </ul>
+        <a href="#contato" class="btn btn-ghost">Falar com o time</a>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- CTA + CONTATO -->
+<section id="contato">
+  <div class="wrap">
+    <div class="cta-panel fade-up" style="margin-bottom:64px;">
+      <h2>Sua academia, redefinida pelo toque.</h2>
+      <p>Agende uma demonstração e veja o FitTouch funcionando em um equipamento real, em menos de 5 minutos.</p>
+      <a href="#form" class="btn btn-primary">Solicitar demonstração</a>
+    </div>
+ 
+    <div class="contact-box" id="form">
+      <div class="fade-up">
+        <span class="eyebrow">Contato</span>
+        <h2 style="margin-top:14px;">Vamos conversar sobre a sua academia.</h2>
+        <p style="color:var(--text-muted);margin-top:14px;line-height:1.65;font-size:15px;">Conte um pouco sobre sua academia ou estúdio. Nosso time responde em até 1 dia útil.</p>
+      </div>
+      <form id="contactForm" class="fade-up">
+        <input type="text" placeholder="Nome" required>
+        <input type="text" placeholder="Academia / estúdio" required>
+        <input type="email" placeholder="E-mail" required>
+        <textarea rows="3" placeholder="Quantos equipamentos você tem hoje?"></textarea>
+        <button type="submit" class="btn btn-primary" style="margin-top:4px;">Enviar solicitação</button>
+        <div class="form-success" id="formSuccess">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+          Recebemos sua solicitação. Entraremos em contato em breve.
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+ 
+<footer>
+  <div class="wrap">
+    <div class="footer-top">
+      <div>
+        <div class="brand" style="margin-bottom:14px;">
+          <svg class="brand-mark" viewBox="0 0 32 32" fill="none">
+            <rect x="3" y="3" width="26" height="26" rx="8" fill="#181C24" stroke="#6E5BFF" stroke-opacity="0.5"/>
+            <circle cx="16" cy="16" r="3" fill="#22E6C0"/>
+            <circle cx="16" cy="16" r="8" stroke="#6E5BFF" stroke-width="1.4" opacity="0.6"/>
+          </svg>
+          <div class="brand-text"><span class="name">FitTouch</span><span class="company">VenVelo Hub Tech</span></div>
+        </div>
+        <p style="font-size:13px;color:var(--text-dim);max-width:260px;">Aproxime-se da informação.</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h5>Produto</h5>
+          <a href="#produto">Plataforma</a>
+          <a href="#como-funciona">Como funciona</a>
+          <a href="#ia">Inteligência Artificial</a>
+          <a href="#planos">Planos</a>
+        </div>
+        <div class="footer-col">
+          <h5>Empresa</h5>
+          <a href="#">VenVelo Hub Tech</a>
+          <a href="#contato">Contato</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 VenVelo Hub Tech. Todos os direitos reservados.</span>
+      <span>Tecnologia que conecta pessoas, dados e inovação.</span>
+    </div>
+  </div>
+</footer>
+ 
+<script>
+  // Nav scroll state
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 20);
+  }, {passive:true});
+ 
+  // Generic fade-up reveal
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+  }, {threshold:0.15});
+  document.querySelectorAll('.fade-up').forEach(el => revealObserver.observe(el));
+ 
+  // Tap scene loop
+  const tapScene = document.getElementById('tapScene');
+  function runTapLoop(){
+    tapScene.classList.add('animate');
+    setTimeout(() => {
+      tapScene.classList.remove('animate');
+      setTimeout(runTapLoop, 900);
+    }, 3600);
+  }
+  const tapObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting){ runTapLoop(); tapObserver.disconnect(); } });
+  }, {threshold:0.3});
+  tapObserver.observe(tapScene);
+ 
+  // Flow steps + line fill
+  const flowSteps = document.querySelectorAll('.flow-step');
+  const flowFill = document.getElementById('flowFill');
+  let flowDone = false;
+  const flowObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(e.isIntersecting && !flowDone){
+        flowDone = true;
+        flowSteps.forEach((step, i) => {
+          setTimeout(() => step.classList.add('visible'), i * 160);
+        });
+        flowFill.style.width = '100%';
+      }
+    });
+  }, {threshold:0.25});
+  flowObserver.observe(document.getElementById('flow'));
+ 
+  // Chat bubbles reveal + typing -> ai reply
+  const chatPanel = document.getElementById('chatPanel');
+  const typingIndicator = document.getElementById('typingIndicator');
+  let chatDone = false;
+  const chatObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(e.isIntersecting && !chatDone){
+        chatDone = true;
+        const bubbles = chatPanel.querySelectorAll('.bubble');
+        bubbles[0].classList.add('visible');
+        setTimeout(() => { typingIndicator.style.display='flex'; }, 500);
+        setTimeout(() => {
+          typingIndicator.style.display='none';
+          bubbles[1].classList.add('visible');
+        }, 1600);
+      }
+    });
+  }, {threshold:0.3});
+  chatObserver.observe(chatPanel);
+  typingIndicator.style.display = 'none';
+ 
+  // Dashboard bars grow on view
+  const dashMock = document.getElementById('dashMock');
+  const dashObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(e.isIntersecting){
+        document.querySelectorAll('#bars .bar').forEach(bar => {
+          bar.style.height = bar.dataset.h + '%';
+        });
+        dashObserver.disconnect();
+      }
+    });
+  }, {threshold:0.3});
+  dashObserver.observe(dashMock);
+ 
+  // Contact form fake submit
+  document.getElementById('contactForm').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    document.getElementById('formSuccess').classList.add('show');
+    this.querySelector('button[type="submit"]').style.opacity = '0.6';
+    this.querySelector('button[type="submit"]').innerText = 'Enviado';
+  });
+ 
+  // Subtle mouse parallax on hero blobs (desktop only, respects reduced motion)
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!prefersReduced && window.matchMedia('(min-width:900px)').matches){
+    const blobs = document.querySelectorAll('.blob');
+    document.querySelector('.hero').addEventListener('mousemove', (e) => {
+      const x = (e.clientX / window.innerWidth - 0.5);
+      const y = (e.clientY / window.innerHeight - 0.5);
+      blobs.forEach((b, i) => {
+        const depth = (i+1) * 8;
+        b.style.transform = `translate(${x*depth}px, ${y*depth}px)`;
+      });
+    }, {passive:true});
+  }
+</script>
+ 
+</body>
+</html>

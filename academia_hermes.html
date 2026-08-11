@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Academia Hermes — Cadeira Extensora NFC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Identidade Visual Oficial: Academia Hermes */
+    --hermes-gold: #D4AF37;
+    --hermes-gold-bright: #F59E0B;
+    --hermes-gold-soft: rgba(212, 175, 55, 0.16);
+    --hermes-gold-glow: rgba(212, 175, 55, 0.35);
+    --hermes-blue: #2563EB;
+    --hermes-blue-dark: #1E3A8A;
+    --hermes-black: #0B0D12;
+    --hermes-surface: #131722;
+    --hermes-surface-2: #1B2030;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(212, 175, 55, 0.35);
+    --text: #F3F4F8;
+    --text-muted: #9DA3B4;
+    --text-dim: #656C7E;
+    --radius-lg: 24px;
+    --radius-md: 16px;
+    --radius-sm: 10px;
+    --ease: cubic-bezier(.16,1,.3,1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { min-height: 100vh; background: var(--hermes-black); color: var(--text); font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+
+  .hidden { display: none !important; }
+
+  /* Background noise & ambient LED glow */
+  .noise {
+    position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+  }
+  .led-glow-bg {
+    position: fixed; top: -100px; left: 50%; transform: translateX(-50%);
+    width: 360px; height: 360px; background: radial-gradient(circle, var(--hermes-gold-glow), transparent 70%);
+    filter: blur(80px); opacity: 0.5; pointer-events: none; z-index: 1;
+  }
+
+  .app-container {
+    max-width: 480px; margin: 0 auto; min-height: 100vh;
+    background: var(--hermes-surface); border-left: 1px solid var(--border); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; position: relative; z-index: 2;
+    box-shadow: 0 0 50px rgba(212, 175, 55, 0.15);
+  }
+
+  /* Selector Simulator Bar */
+  .simulator-bar {
+    background: #08090E; border-bottom: 1px solid var(--border-strong);
+    padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px;
+  }
+  .simulator-bar select {
+    background: var(--hermes-surface-2); color: var(--text); border: 1px solid var(--border-strong);
+    padding: 6px 10px; border-radius: 8px; font-size: 11px; outline: none; flex: 1;
+  }
+
+  /* App Header - Academia Hermes */
+  .hermes-header {
+    padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--border); background: rgba(19,23,34,0.92); backdrop-filter: blur(16px);
+  }
+  
+  .hermes-logo-badge { display: flex; align-items: center; gap: 10px; }
+  .hermes-emblem {
+    width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, #1E3A8A, #0F172A);
+    border: 1.5px solid var(--hermes-gold); display: flex; align-items: center; justify-content: center;
+    font-size: 20px; box-shadow: 0 0 12px var(--hermes-gold-glow);
+  }
+
+  .hermes-brand-text strong { display: block; font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 0.04em; color: #fff; }
+  .hermes-brand-text span { font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.1em; color: var(--hermes-gold); text-transform: uppercase; font-weight: 600; }
+
+  .nfc-tag-chip {
+    font-family: 'IBM Plex Mono', monospace; font-size: 9px; color: var(--hermes-gold);
+    padding: 4px 8px; border-radius: 100px; background: var(--hermes-gold-soft);
+    border: 1px solid var(--border-strong); display: flex; align-items: center; gap: 5px; font-weight: 600;
+  }
+  .nfc-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--hermes-gold); box-shadow: 0 0 8px var(--hermes-gold); animation: pulseGold 1.8s infinite; }
+  @keyframes pulseGold { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+  /* CONTAINER DO VÍDEO DO YOUTUBE (CADEIRA EXTENSORA) */
+  .video-container { position: relative; background: #000; border-bottom: 1px solid var(--border-strong); width: 100%; height: 230px; overflow: hidden; }
+  .video-container iframe { width: 100%; height: 100%; border: none; }
+  
+  .video-overlay-info {
+    position: absolute; bottom: 8px; left: 8px; right: 8px;
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(11,13,18,0.88); backdrop-filter: blur(10px);
+    padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border-strong); font-size: 11px; z-index: 5;
+  }
+  .trainer-tag { color: var(--hermes-gold); font-weight: 700; }
+
+  /* Machine Meta */
+  .machine-meta { padding: 14px 16px 10px; }
+  .category-tag { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--hermes-gold); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+  .machine-meta h1 { font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 700; margin-top: 2px; color: #fff; }
+
+  /* ABAS RESPONSIVAS AJUSTADAS (TODAS AS 5 VISÍVEIS) */
+  .nav-tabs {
+    display: flex; justify-content: space-between; align-items: center; gap: 2px; padding: 6px 10px;
+    border-bottom: 1px solid var(--border); background: var(--hermes-black);
+  }
+  .tab-item {
+    background: none; border: none; color: var(--text-muted); font-size: 11px;
+    padding: 8px 5px; cursor: pointer; border-bottom: 2px solid transparent; transition: all .2s; white-space: nowrap; text-align: center; flex: 1;
+  }
+  .tab-item.active { color: var(--hermes-gold); border-bottom-color: var(--hermes-gold); font-weight: 700; }
+  .tab-item.ai-tab {
+    color: #000; background: var(--hermes-gold); border-radius: 6px; font-weight: 800; padding: 6px 4px; box-shadow: 0 0 10px var(--hermes-gold-glow);
+  }
+  .tab-item.ai-tab.active { background: #fff; color: #000; }
+
+  .pwa-body { padding: 16px; flex: 1; }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  .step-ol { padding-left: 18px; font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+  .step-ol li { margin-bottom: 8px; }
+
+  .setting-card {
+    background: var(--hermes-surface-2); border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+    padding: 14px; font-size: 13px; color: var(--hermes-gold); line-height: 1.55; font-weight: 500;
+  }
+
+  .muscle-badge-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .muscle-badge {
+    padding: 5px 12px; border-radius: 100px; font-size: 11.5px; font-weight: 500;
+    background: var(--hermes-surface-2); border: 1px solid var(--border); color: var(--text);
+  }
+  .muscle-badge.primary { background: var(--hermes-gold-soft); border-color: var(--hermes-gold); color: #fff; font-weight: 600; }
+
+  .stepper-box {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    background: var(--hermes-surface-2); padding: 14px; border-radius: var(--radius-md); border: 1px solid var(--border-strong); margin-bottom: 12px;
+  }
+  .stepper-btn {
+    background: var(--hermes-black); border: 1px solid var(--border-strong); color: var(--text);
+    width: 40px; height: 40px; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer;
+  }
+  .stepper-input {
+    background: var(--hermes-black); border: 1px solid var(--border-strong); color: var(--hermes-gold);
+    width: 85px; height: 40px; text-align: center; border-radius: 8px; font-size: 20px; font-weight: bold; font-family: 'Space Grotesk', sans-serif;
+  }
+  .weight-last { display: block; text-align: center; font-size: 11.5px; color: var(--text-dim); margin-top: 6px; }
+
+  .series-box h4 { font-size: 13px; margin-bottom: 8px; }
+  .series-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .series-item {
+    background: var(--hermes-surface-2); border: 1px solid var(--border); padding: 8px 10px;
+    border-radius: 100px; font-size: 11.5px; color: var(--text-muted); cursor: pointer; text-align: center; transition: all .2s;
+  }
+  .series-item.checked { background: var(--hermes-gold-soft); border-color: var(--hermes-gold); color: var(--hermes-gold); font-weight: 700; }
+
+  .ai-chat-box {
+    background: var(--hermes-surface-2); border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+    padding: 14px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .ai-chat-messages { min-height: 120px; max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .chat-msg { padding: 10px 12px; border-radius: 10px; font-size: 12.5px; line-height: 1.5; }
+  .chat-msg.ai { background: linear-gradient(160deg, rgba(212,175,55,0.18), rgba(37,99,235,0.12)); border: 1px solid var(--border-strong); color: var(--text); }
+  .chat-msg.user { background: var(--hermes-black); border: 1px solid var(--border-strong); align-self: flex-end; color: var(--hermes-gold); }
+  .ai-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ai-chip-btn {
+    background: var(--hermes-black); border: 1px solid var(--border-strong); color: var(--text-muted);
+    font-size: 10.5px; padding: 4px 9px; border-radius: 100px; cursor: pointer; transition: all .2s;
+  }
+  .ai-chip-btn:hover { border-color: var(--hermes-gold); color: #fff; }
+  .ai-input-bar { display: flex; gap: 6px; }
+  .ai-input-bar input {
+    flex: 1; background: var(--hermes-black); border: 1px solid var(--border-strong); border-radius: 100px;
+    padding: 8px 14px; color: var(--text); font-size: 12px; outline: none;
+  }
+
+  .btn-hermes {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 13px;
+    padding: 10px 16px; border-radius: 100px; cursor: pointer; border: none;
+    transition: transform .25s var(--ease), box-shadow .25s var(--ease);
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .btn-hermes-primary { background: linear-gradient(120deg, var(--hermes-gold), var(--hermes-gold-bright)); color: #000; box-shadow: 0 0 15px var(--hermes-gold-glow); }
+  .btn-hermes-primary:hover { box-shadow: 0 0 25px var(--hermes-gold-glow); transform: translateY(-1px); }
+  .btn-hermes-secondary { background: var(--hermes-surface-2); color: var(--text); border: 1px solid var(--border-strong); }
+
+  .pwa-footer {
+    position: sticky; bottom: 0; background: rgba(14,17,25,0.95); backdrop-filter: blur(16px);
+    border-top: 1px solid var(--border-strong); padding: 10px 16px; display: flex; gap: 8px; z-index: 10;
+  }
+  .btn-block { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px; border-radius: 100px; font-weight: 700; font-size: 11.5px; cursor: pointer; border: none; text-transform: uppercase; }
+
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .modal-box { background: var(--hermes-surface); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); width: 100%; max-width: 400px; padding: 20px; box-shadow: 0 30px 60px rgba(0,0,0,0.9); }
+  .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .modal-top h3 { font-family: 'Space Grotesk', sans-serif; font-size: 17px; color: var(--hermes-gold); }
+  .close-btn { background: none; border: none; color: var(--text-muted); font-size: 22px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div class="noise"></div>
+<div class="led-glow-bg"></div>
+
+<div class="app-container">
+  
+  <!-- BARRA DE SIMULAÇÃO DE LEITURA NFC DA ACADEMIA HERMES -->
+  <div class="simulator-bar">
+    <span>🏛️ Tag NFC Hermes:</span>
+    <select id="sim-machine-select">
+      <option value="cadeira_extensora">🦵 Cadeira Extensora (HERMES-NFC-EXT-01)</option>
+      <option value="leg_press">🦵 Leg Press 45º (HERMES-NFC-L45-02)</option>
+      <option value="supino_reto">💪 Supino Reto Olímpico (HERMES-NFC-SUP-03)</option>
+    </select>
+  </div>
+
+  <!-- CABEÇALHO DO APLICATIVO - MARCA ACADEMIA HERMES -->
+  <header class="hermes-header">
+    <div class="hermes-logo-badge">
+      <div class="hermes-emblem">🏛️</div>
+      <div class="hermes-brand-text">
+        <strong>ACADEMIA HERMES</strong>
+        <span>Treino Inteligente NFC</span>
+      </div>
+    </div>
+    <div class="nfc-tag-chip">
+      <span class="nfc-dot"></span>
+      <span id="header-nfc-code">HERMES-NFC-EXT-01</span>
+    </div>
+  </header>
+
+  <!-- PLAYER DE VÍDEO DO YOUTUBE EMBUTIDO (EXECUÇÃO DA CADEIRA EXTENSORA) -->
+  <div class="video-container">
+    <iframe id="youtube-player" 
+      src="https://www.youtube.com/embed/lrmwMZBBH7k?autoplay=1&mute=1&loop=1&playlist=lrmwMZBBH7k&controls=1&playsinline=1&rel=0" 
+      title="Execução Cadeira Extensora - Academia Hermes" 
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+      allowfullscreen>
+    </iframe>
+    <div class="video-overlay-info">
+      <span class="trainer-tag" id="trainer-label">🎥 Prof. Talles Sucesso (Personal Hermes)</span>
+      <span style="font-size:10px; color:var(--text-muted);">HD 4K Video</span>
+    </div>
+  </div>
+
+  <!-- TÍTULO DO APARELHO -->
+  <div class="machine-meta">
+    <span class="category-tag" id="machine-cat">Quadríceps Isolado</span>
+    <h1 id="machine-title">Cadeira Extensora</h1>
+  </div>
+
+  <!-- TODAS AS 5 ABAS VISÍVEIS DE MANEIRA RESPONSIVA -->
+  <nav class="nav-tabs">
+    <button class="tab-item active" data-target="tab-exec">💪 Execução</button>
+    <button class="tab-item" data-target="tab-reg">⚙️ Ajuste</button>
+    <button class="tab-item" data-target="tab-musc">🎯 Músculos</button>
+    <button class="tab-item" data-target="tab-weight">📊 Carga</button>
+    <button class="tab-item ai-tab" data-target="tab-ai">🤖 IA Hermes</button>
+  </nav>
+
+  <!-- CORPO DO APP -->
+  <main class="pwa-body">
+    
+    <!-- ABA 1: EXECUÇÃO -->
+    <div class="tab-pane active" id="tab-exec">
+      <h3 style="font-size: 14px; margin-bottom: 10px; font-family:'Space Grotesk',sans-serif; color:var(--hermes-gold);">Passo a Passo de Segurança (Prof. Talles Sucesso):</h3>
+      <ol class="step-ol" id="steps-list">
+        <li>Sente-se com as costas firmemente apoiadas no encosto da cadeira.</li>
+        <li>Ajuste o rolo de apoio inferior logo acima da articulação dos tornozelos.</li>
+        <li>Segure firme nos manípulos laterais para estabilizar o quadril.</li>
+        <li>Extenda os joelhos até a horizontal de forma controlada e segure 1 segundo no topo soltando o ar.</li>
+      </ol>
+    </div>
+
+    <!-- ABA 2: REGULAGEM -->
+    <div class="tab-pane" id="tab-reg">
+      <h3 style="font-size: 14px; margin-bottom: 10px; font-family:'Space Grotesk',sans-serif; color:var(--hermes-gold);">Regulagem Recomendada na Hermes:</h3>
+      <div class="setting-card" id="setting-text">
+        Alinhe a articulação lateral do seu joelho exatamente com o eixo circular de rotação da Cadeira Extensora Hermes. Ajuste o encosto traseiro no pino 2.
+      </div>
+    </div>
+
+    <!-- ABA 3: MÚSCULOS -->
+    <div class="tab-pane" id="tab-musc">
+      <h3 style="font-size: 14px; margin-bottom: 10px; font-family:'Space Grotesk',sans-serif; color:var(--hermes-gold);">Músculos Trabalhados:</h3>
+      <div class="muscle-badge-list" id="muscles-list">
+        <span class="muscle-badge primary">Reto Femoral (Foco Primário)</span>
+        <span class="muscle-badge primary">Vasto Lateral</span>
+        <span class="muscle-badge primary">Vasto Medial</span>
+        <span class="muscle-badge">Vasto Intermédio</span>
+      </div>
+    </div>
+
+    <!-- ABA 4: CARGA & SÉRIES -->
+    <div class="tab-pane" id="tab-weight">
+      <h3 style="font-size: 14px; margin-bottom: 10px; font-family:'Space Grotesk',sans-serif; color:var(--hermes-gold);">Registrar Carga na Hermes:</h3>
+      <div class="stepper-box">
+        <button class="stepper-btn" id="btn-minus">-5</button>
+        <input type="number" id="input-weight" class="stepper-input" value="45">
+        <span style="font-weight:bold; font-size:15px; color:var(--hermes-gold);">kg</span>
+        <button class="stepper-btn" id="btn-plus">+5</button>
+      </div>
+      <span class="weight-last" id="weight-history-label">Último treino: 40 kg</span>
+      <button id="btn-save-load" class="btn-block btn-hermes-primary" style="margin-top: 12px;">✅ Salvar Treino na Hermes</button>
+
+      <div class="series-box" style="margin-top: 16px;">
+        <h4 style="color:var(--text-muted);">Séries Recomendadas (Prof. Talles):</h4>
+        <div class="series-grid">
+          <div class="series-item">1ª Série (15 reps)</div>
+          <div class="series-item">2ª Série (12 reps)</div>
+          <div class="series-item">3ª Série (12 reps)</div>
+          <div class="series-item">4ª Série (10 reps)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABA 5: IA ASSISTENTE ACADEMIA HERMES -->
+    <div class="tab-pane" id="tab-ai">
+      <h3 style="font-size: 14px; margin-bottom: 10px; font-family:'Space Grotesk',sans-serif; color:var(--hermes-gold);">🤖 Assistente IA Academia Hermes:</h3>
+      <div class="ai-chat-box">
+        <div class="ai-chat-messages" id="chat-messages">
+          <div class="chat-msg ai">
+            Olá! Sou a IA da <strong>Academia Hermes</strong> configurada para a <strong id="chat-machine-name">Cadeira Extensora</strong> com as orientações do <strong>Prof. Talles Sucesso</strong>. Como posso te ajudar com sua postura ou execução?
+          </div>
+        </div>
+        <div class="ai-chips">
+          <button class="ai-chip-btn">Dor no joelho?</button>
+          <button class="ai-chip-btn">Posição do pino?</button>
+          <button class="ai-chip-btn">Dica do Prof. Talles?</button>
+        </div>
+        <div class="ai-input-bar">
+          <input type="text" id="chat-input" placeholder="Pergunte sobre este aparelho...">
+          <button id="btn-send-chat" class="btn-hermes btn-hermes-primary" style="padding: 0 14px; font-size: 11px;">Enviar</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- BARRA INFERIOR FIXA -->
+  <footer class="pwa-footer">
+    <button class="btn-block btn-hermes-secondary" id="btn-open-hist">📜 Histórico Hermes</button>
+    <button class="btn-block btn-hermes-primary" id="btn-help-trainer">🚨 Chamar Prof. Talles Sucesso</button>
+  </footer>
+
+</div>
+
+<!-- MODAL DE HISTÓRICO DE TREINO -->
+<div id="modal-hist" class="modal-bg hidden">
+  <div class="modal-box">
+    <div class="modal-top">
+      <h3>📜 Histórico Academia Hermes</h3>
+      <button id="btn-close-hist" class="close-btn">&times;</button>
+    </div>
+    <ul id="hist-ul" style="list-style:none; display:flex; flex-direction:column; gap:10px;"></ul>
+  </div>
+</div>
+
+<script>
+/* -------------------------------------------------------------
+ * Academia Hermes App Logic - Video & NFC Master Config
+ * ------------------------------------------------------------- */
+const machines = {
+  cadeira_extensora: {
+    name: "Cadeira Extensora",
+    cat: "Quadríceps Isolado",
+    tag: "HERMES-NFC-EXT-01",
+    video: "https://www.youtube.com/embed/lrmwMZBBH7k?autoplay=1&mute=1&loop=1&playlist=lrmwMZBBH7k&controls=1&playsinline=1&rel=0",
+    trainer: "🎥 Prof. Talles Sucesso (Personal Hermes)",
+    setting: "Alinhe a articulação lateral do seu joelho exatamente com o eixo circular de rotação da Cadeira Extensora Hermes. Ajuste o encosto traseiro no pino 2.",
+    steps: [
+      "Sente-se com as costas firmemente apoiadas no encosto da cadeira.",
+      "Ajuste o rolo de apoio inferior logo acima da articulação dos tornozelos.",
+      "Segure firme nos manípulos laterais para estabilizar o quadril.",
+      "Extenda os joelhos até a horizontal de forma controlada e segure 1 segundo no topo soltando o ar."
+    ],
+    defaultWeight: 45,
+    lastWeight: 40
+  },
+  leg_press: {
+    name: "Leg Press 45º Articulado",
+    cat: "Quadríceps & Glúteos",
+    tag: "HERMES-NFC-L45-02",
+    video: "https://www.youtube.com/embed/lrmwMZBBH7k?autoplay=1&mute=1&loop=1&playlist=lrmwMZBBH7k&controls=1&playsinline=1&rel=0",
+    trainer: "🎥 Prof. Talles Sucesso (Personal Hermes)",
+    setting: "Ajuste o encosto no pino 3 mantendo a coluna lombar perfeitamente apoiada.",
+    steps: [
+      "Posicione os pés na largura dos ombros no centro da plataforma.",
+      "Destrave os manípulos laterais de segurança da Hermes.",
+      "Flexione os joelhos controladamente até 90 graus.",
+      "Empurre com a força dos calcanhares."
+    ],
+    defaultWeight: 160,
+    lastWeight: 140
+  },
+  supino_reto: {
+    name: "Supino Reto Olímpico",
+    cat: "Peitoral & Tríceps",
+    tag: "HERMES-NFC-SUP-03",
+    video: "https://www.youtube.com/embed/lrmwMZBBH7k?autoplay=1&mute=1&loop=1&playlist=lrmwMZBBH7k&controls=1&playsinline=1&rel=0",
+    trainer: "🎥 Prof. Talles Sucesso (Personal Hermes)",
+    setting: "Ajuste os suportes para retirar a barra com cotovelos levemente flexionados.",
+    steps: [
+      "Deite firme no banco com escápulas aduzidas.",
+      "Segure a barra com pegada simétrica.",
+      "Desça devagar até o peitoral e empurre soltando o ar."
+    ],
+    defaultWeight: 70,
+    lastWeight: 65
+  }
+};
+
+let currentMachineKey = 'cadeira_extensora';
+let workoutHistory = [
+  { date: "Hoje, 17:30", gym: "Academia Hermes", machine: "Cadeira Extensora", weight: "45 kg" }
+];
+
+document.addEventListener('DOMContentLoaded', () => {
+  setupTabs();
+  setupMachineSelector();
+  setupWeightLogger();
+  setupSeriesCheck();
+  setupAIChat();
+  setupHistoryModal();
+  renderMachine(currentMachineKey);
+});
+
+function setupMachineSelector() {
+  const select = document.getElementById('sim-machine-select');
+  select.addEventListener('change', (e) => {
+    currentMachineKey = e.target.value;
+    renderMachine(currentMachineKey);
+  });
+}
+
+function renderMachine(key) {
+  const m = machines[key];
+  if (!m) return;
+
+  document.getElementById('header-nfc-code').textContent = m.tag;
+  document.getElementById('machine-cat').textContent = m.cat;
+  document.getElementById('machine-title').textContent = m.name;
+  document.getElementById('setting-text').textContent = m.setting;
+  document.getElementById('chat-machine-name').textContent = m.name;
+  document.getElementById('trainer-label').textContent = m.trainer;
+
+  const player = document.getElementById('youtube-player');
+  if (player && m.video) player.src = m.video;
+
+  const stepsUl = document.getElementById('steps-list');
+  stepsUl.innerHTML = '';
+  m.steps.forEach(s => {
+    const li = document.createElement('li');
+    li.textContent = s;
+    stepsUl.appendChild(li);
+  });
+
+  document.getElementById('input-weight').value = m.defaultWeight;
+  document.getElementById('weight-history-label').textContent = `Último treino: ${m.lastWeight} kg`;
+}
+
+function setupTabs() {
+  document.querySelectorAll('.tab-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-item').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.target).classList.add('active');
+    });
+  });
+}
+
+function setupWeightLogger() {
+  const input = document.getElementById('input-weight');
+  document.getElementById('btn-minus').addEventListener('click', () => {
+    let v = parseInt(input.value) || 0;
+    if (v >= 5) input.value = v - 5;
+  });
+  document.getElementById('btn-plus').addEventListener('click', () => {
+    let v = parseInt(input.value) || 0;
+    input.value = v + 5;
+  });
+  document.getElementById('btn-save-load').addEventListener('click', () => {
+    const val = input.value + ' kg';
+    const m = machines[currentMachineKey];
+    workoutHistory.unshift({
+      date: "Hoje, " + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}),
+      gym: "Academia Hermes",
+      machine: m.name,
+      weight: val
+    });
+    m.lastWeight = parseInt(input.value);
+    document.getElementById('weight-history-label').textContent = `Último treino: ${val}`;
+    alert(`🏛️ ACADEMIA HERMES:\n\nTreino salvo com sucesso! Carga de ${val} registrada na sua ficha com o Prof. Talles Sucesso.`);
+  });
+}
+
+function setupSeriesCheck() {
+  document.querySelectorAll('.series-item').forEach(item => {
+    item.addEventListener('click', () => {
+      item.classList.toggle('checked');
+    });
+  });
+}
+
+function setupAIChat() {
+  const input = document.getElementById('chat-input');
+  const btn = document.getElementById('btn-send-chat');
+  const messages = document.getElementById('chat-messages');
+
+  async function send(txt) {
+    if (!txt.trim()) return;
+
+    const userDiv = document.createElement('div');
+    userDiv.className = 'chat-msg user';
+    userDiv.textContent = txt;
+    messages.appendChild(userDiv);
+    input.value = '';
+    messages.scrollTop = messages.scrollHeight;
+
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: txt,
+          gymName: "Academia Hermes",
+          equipmentName: machines[currentMachineKey].name,
+          setting: machines[currentMachineKey].setting
+        })
+      });
+      const data = await res.json();
+      
+      const aiDiv = document.createElement('div');
+      aiDiv.className = 'chat-msg ai';
+      aiDiv.innerHTML = data.reply || "Mantenha a execução firme segundo a orientação do Prof. Talles Sucesso!";
+      messages.appendChild(aiDiv);
+      messages.scrollTop = messages.scrollHeight;
+    } catch (err) {
+      setTimeout(() => {
+        const aiDiv = document.createElement('div');
+        aiDiv.className = 'chat-msg ai';
+        const mName = machines[currentMachineKey].name;
+        if (txt.toLowerCase().includes('dor') || txt.toLowerCase().includes('joelho')) {
+          aiDiv.innerHTML = `Na <strong>Cadeira Extensora da Academia Hermes</strong>: O <strong>Prof. Talles Sucesso</strong> orienta reduzir a carga e evitar a extensão hiper-máxima se sentir desconforto.<br><small style="color:var(--hermes-gold);">🏛️ Notificando a equipe Hermes no salão.</small>`;
+        } else {
+          aiDiv.innerHTML = `Excelente execução na <strong>${mName}</strong>! Segure 1 segundo no topo para máxima ativação de quadríceps.`;
+        }
+        messages.appendChild(aiDiv);
+        messages.scrollTop = messages.scrollHeight;
+      }, 500);
+    }
+  }
+
+  btn.addEventListener('click', () => send(input.value));
+  input.addEventListener('keypress', (e) => { if (e.key === 'Enter') send(input.value); });
+  document.querySelectorAll('.ai-chip-btn').forEach(c => {
+    c.addEventListener('click', () => send(c.textContent));
+  });
+
+  document.getElementById('btn-help-trainer').addEventListener('click', () => {
+    alert("🚨 CHAMADO ACADEMIA HERMES!\n\nAlerta enviado diretamente para o smartwatch do Prof. Talles Sucesso no salão da Academia Hermes!");
+  });
+}
+
+function setupHistoryModal() {
+  const modal = document.getElementById('modal-hist');
+  const closeBtn = document.getElementById('btn-close-hist');
+  const openBtn = document.getElementById('btn-open-hist');
+
+  openBtn.addEventListener('click', () => {
+    const ul = document.getElementById('hist-ul');
+    ul.innerHTML = '';
+    workoutHistory.forEach(h => {
+      const li = document.createElement('li');
+      li.style.cssText = "background:var(--hermes-surface-2); padding:12px; border-radius:10px; display:flex; justify-content:space-between; font-size:12px; border:1px solid var(--border);";
+      li.innerHTML = `<div><strong style="color:#fff;">${h.machine}</strong> (${h.weight})<br><small style="color:var(--text-dim);">${h.date}</small></div><span style="color:var(--hermes-gold); font-weight:bold;">✓ Salvo</span>`;
+      ul.appendChild(li);
+    });
+    modal.classList.remove('hidden');
+  });
+
+  closeBtn.addEventListener('click', () => {
+    modal.classList.add('hidden');
+  });
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) modal.classList.add('hidden');
+  });
+}
+</script>
+</body>
+</html>

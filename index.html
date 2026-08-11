@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitTouch — Aproxime-se da informação (VenVelo Hub Tech)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+ 
+<div class="noise"></div>
+ 
+<!-- NAVIGATION BAR -->
+<nav id="nav">
+  <div class="wrap nav-inner">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" fill="none">
+        <rect x="3" y="3" width="26" height="26" rx="8" fill="#181C24" stroke="#6E5BFF" stroke-opacity="0.5"/>
+        <circle cx="16" cy="16" r="3" fill="#22E6C0"/>
+        <circle cx="16" cy="16" r="8" stroke="#6E5BFF" stroke-width="1.4" opacity="0.6"/>
+        <circle cx="16" cy="16" r="12" stroke="#22E6C0" stroke-width="1" opacity="0.3"/>
+      </svg>
+      <div class="brand-text">
+        <span class="name">FitTouch</span>
+        <span class="company">VenVelo Hub Tech</span>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="academia_hermes.html" target="_blank" style="color:#D4AF37; font-weight:bold;">🏛️ Academia Hermes (Novo)</a>
+      <a href="academia_corpus.html" target="_blank" style="color:#FF5E1A; font-weight:bold;">🍊 Academia Corpus Quality</a>
+      <a href="light_app.html" target="_blank" style="color:var(--teal); font-weight:bold;">🌿 Edição Pastel Light</a>
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#planos">Planos</a>
+    </div>
+    <a href="#contato" class="btn btn-primary btn-sm">Solicitar demonstração</a>
+  </div>
+</nav>
+ 
+<!-- HERO SECTION -->
+<section class="hero">
+  <div class="hero-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="grid-lines"></div>
+  </div>
+  <div class="wrap hero-inner">
+    <div>
+      <span class="eyebrow"><span class="dot"></span>NFC · QR CODE · IA</span>
+      <h1>Transforme seus equipamentos em <span class="grad">experiências inteligentes.</span></h1>
+      <p class="sub">O FitTouch conecta NFC, QR Code e Inteligência Artificial para oferecer uma experiência inovadora aos alunos, professores e gestores.</p>
+      <div class="hero-cta">
+        <a href="academia_hermes.html" target="_blank" class="btn btn-primary" style="background:linear-gradient(120deg, #D4AF37, #F59E0B); color:#000;">🏛️ Ver Modelo Academia Hermes</a>
+        <a href="light_app.html" target="_blank" class="btn btn-ghost">🌿 Ver Edição Pastel Light</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><b>&lt;2s</b><span>resposta da IA por equipamento</span></div>
+        <div class="stat"><b>0</b><span>apps para instalar</span></div>
+        <div class="stat"><b>100%</b><span>navegador, sem fricção</span></div>
+      </div>
+    </div>
+ 
+    <div class="tap-scene" id="tapScene">
+      <div class="tap-stage">
+        <div class="float-card c1"><b>98%</b>satisfação dos alunos</div>
+        <div class="float-card c2"><b>2.4k</b>toques hoje</div>
+        <div class="float-card c3"><b>+40</b>equipamentos conectados</div>
+ 
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="phone-notch"></div>
+            <div class="screen-idle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="2" width="16" height="20" rx="3"/><line x1="10" y1="19" x2="14" y2="19"/></svg>
+              <p>Aproxime o celular<br>da tag FitTouch</p>
+            </div>
+            <div class="screen-result">
+              <span class="sr-tag">Cadeira Extensora · Hermes</span>
+              <div class="sr-thumb"></div>
+              <div class="sr-title">Prof. Talles Sucesso</div>
+              <div class="sr-bar"><span></span></div>
+              <div class="sr-meta">
+                <span class="sr-chip">Quadríceps</span>
+                <span class="sr-chip">4×12</span>
+                <span class="sr-chip">45 kg</span>
+              </div>
+            </div>
+          </div>
+        </div>
+ 
+        <span class="ring r1"></span>
+        <span class="ring r2"></span>
+        <span class="ring r3"></span>
+        <div class="tag-node">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12a8 8 0 0 1 16 0"/><path d="M7.5 12a4.5 4.5 0 0 1 9 0"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SEÇÃO DEMO VIVO / PROTÓTIPO INTEGRADO -->
+<section id="demo-app" class="demo-section">
+  <div class="wrap">
+    <div class="section-head center fade-up">
+      <span class="eyebrow" style="color:var(--teal);border-color:rgba(34,230,192,0.28);background:rgba(34,230,192,0.06);">⚡ Protótipo Vivo & Interativo</span>
+      <h2>Visão do Aluno no Aparelho NFC</h2>
+      <p>Esta é a experiência exata que abre no celular do aluno ao encostar na tag NFC da máquina.</p>
+    </div>
+
+    <!-- CONTROLES DO SIMULADOR INTEGRADO -->
+    <div class="demo-control-bar fade-up">
+      <div class="control-group">
+        <label>Selecione o Aparelho no Salão:</label>
+        <select id="select-equipment" class="styled-select">
+          <option value="cadeira_extensora">🦵 Cadeira Extensora (Prof. Talles Sucesso)</option>
+          <option value="leg_press">🦵 Leg Press 45º Articulado</option>
+          <option value="supino_reto">💪 Supino Reto Olímpico</option>
+          <option value="lat_pulldown">🏋️ Puxada Alta / Lat Pulldown</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label>Escolha a Academia:</label>
+        <select id="select-gym" class="styled-select">
+          <option value="hermes">🏛️ Academia Hermes (Dourado & Azul Real)</option>
+          <option value="corpus_quality">🍊 Academia Corpus Quality (Laranja Energético)</option>
+          <option value="iron_house">🏋️‍♂️ Academia Iron House (Personal Local)</option>
+        </select>
+      </div>
+
+      <button id="btn-toggle-view" class="btn btn-ghost btn-sm">🔄 Alternar: Visão Aluno / Painel Gestor B2B</button>
+    </div>
+
+    <!-- CONTAINER DA APLICAÇÃO INTERATIVA -->
+    <div class="app-viewport-card fade-up">
+      
+      <!-- MÓDULO PWA DO ALUNO -->
+      <div id="view-student" class="app-module-view">
+        <div class="student-app-screen">
+          <div class="phone-notch-header"></div>
+          
+          <header class="app-header">
+            <div class="gym-badge">
+              <span id="gym-logo-icon" class="brand-icon-glow">🏛️</span>
+              <div>
+                <strong id="gym-name">Academia Hermes</strong>
+                <span id="gym-branch">Unidade Principal • Cadeira Extensora #01</span>
+              </div>
+            </div>
+            <span class="nfc-tag-badge" id="eq-nfc-tag">HERMES-NFC-EXT-01</span>
+          </header>
+
+          <div class="hero-video-box">
+            <canvas id="exercise-canvas" width="360" height="220"></canvas>
+            <div class="video-overlay-info">
+              <span id="trainer-info">🎥 Instrutor: Prof. Talles Sucesso</span>
+              <button id="btn-toggle-animation" class="btn-play-pause">⏸️ Pausar Execução</button>
+            </div>
+          </div>
+
+          <div class="equipment-meta">
+            <span class="category-pill" id="eq-category">Quadríceps Isolado</span>
+            <h2 id="eq-name">Cadeira Extensora</h2>
+          </div>
+
+          <div class="tab-navigation">
+            <button class="tab-btn active" data-tab="tab-execucao">💪 Execução</button>
+            <button class="tab-btn" data-tab="tab-ajuste">⚙️ Regulagem</button>
+            <button class="tab-btn" data-tab="tab-musculos">🎯 Músculos</button>
+            <button class="tab-btn" data-tab="tab-carga">📊 Minha Carga</button>
+            <button class="tab-btn highlight-tab" data-tab="tab-ia">🤖 Assistente IA</button>
+          </div>
+
+          <!-- ABA 1: EXECUÇÃO -->
+          <div class="tab-content active" id="tab-execucao">
+            <h3>Passo a Passo de Segurança (Prof. Talles Sucesso):</h3>
+            <ol id="eq-steps" class="step-list"></ol>
+          </div>
+
+          <!-- ABA 2: REGULAGEM -->
+          <div class="tab-content" id="tab-ajuste">
+            <h3>Ajuste Biomecânico Recomendado:</h3>
+            <p id="eq-setting" class="setting-box"></p>
+          </div>
+
+          <!-- ABA 3: MÚSCULOS -->
+          <div class="tab-content" id="tab-musculos">
+            <h3>Músculos Trabalhados:</h3>
+            <div id="muscle-tags" class="muscle-tags-container"></div>
+          </div>
+
+          <!-- ABA 4: CARGA & SÉRIES -->
+          <div class="tab-content" id="tab-carga">
+            <h3>Registrar Carga de Hoje:</h3>
+            <div class="weight-logger">
+              <div class="stepper">
+                <button id="btn-minus-weight">-5kg</button>
+                <input type="number" id="current-weight" value="45">
+                <span>kg</span>
+                <button id="btn-plus-weight">+5kg</button>
+              </div>
+              <span id="last-weight-display">Último treino: 40 kg</span>
+              <button id="btn-save-workout" class="btn btn-primary" style="width:100%; margin-top:12px;">✅ Salvar Treino na Hermes</button>
+            </div>
+
+            <div class="series-checklist">
+              <h4>Séries Recomendadas pelo Prof. Talles:</h4>
+              <div class="series-chips">
+                <span class="series-chip">Série 1 (15 reps)</span>
+                <span class="series-chip">Série 2 (12 reps)</span>
+                <span class="series-chip">Série 3 (12 reps)</span>
+                <span class="series-chip">Série 4 (10 reps)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ABA 5: CHAT DE IA NO APARELHO -->
+          <div class="tab-content" id="tab-ia">
+            <h3>🤖 Assistente IA da Máquina:</h3>
+            <div class="embedded-chat-box">
+              <div class="embedded-chat-messages" id="embedded-chat-messages">
+                <div class="chat-msg ai-msg">
+                  Olá! Sou o Assistente de IA da <strong>Academia Hermes</strong> com suporte do <strong>Prof. Talles Sucesso</strong>. Como posso orientar sua execução hoje?
+                </div>
+              </div>
+              <div class="chat-suggestions">
+                <button class="suggestion-btn">Tenho dor no joelho</button>
+                <button class="suggestion-btn">Qual posição dos pés?</button>
+              </div>
+              <div class="chat-input-bar">
+                <input type="text" id="embedded-chat-input" placeholder="Pergunte sobre este aparelho...">
+                <button id="btn-send-embedded-chat" class="btn btn-primary btn-sm">Enviar</button>
+              </div>
+            </div>
+          </div>
+
+          <footer class="app-footer-actions">
+            <button id="btn-show-history" class="btn btn-ghost btn-sm">📜 Histórico Hermes</button>
+            <span class="phygital-seal">⚡ Powered by VenVelo</span>
+          </footer>
+        </div>
+      </div>
+
+      <!-- PAINEL DO GESTOR B2B (ADMIN) -->
+      <div id="view-admin" class="app-module-view view-hidden">
+        <div class="admin-dashboard">
+          <h2 id="admin-gym-title">Dashboard de Inteligência - Academia Hermes</h2>
+          <div class="admin-kpis">
+            <div class="kpi-card">
+              <span>Toques NFC Hoje</span>
+              <strong>1.840</strong>
+              <small>+24% essa semana</small>
+            </div>
+            <div class="kpi-card">
+              <span>Aparelho Mais Usado</span>
+              <strong>Cadeira Extensora</strong>
+              <small>380 toques</small>
+            </div>
+            <div class="kpi-card">
+              <span>Personal Responsável</span>
+              <strong id="kpi-video-type">Prof. Talles Sucesso</strong>
+              <small>Vídeos Oficiais Hermes 4K</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+ 
+<!-- COMO FUNCIONA -->
+<section id="como-funciona">
+  <div class="wrap">
+    <div class="section-head fade-up">
+      <span class="eyebrow" style="color:var(--violet);border-color:rgba(110,91,255,0.28);background:rgba(110,91,255,0.06);">O caminho do toque</span>
+      <h2>Da máquina até a resposta, em segundos.</h2>
+      <p>Seis etapas conectam o equipamento físico à orientação certa — sem intermediários, sem aplicativo.</p>
+    </div>
+ 
+    <div class="flow" id="flow">
+      <div class="flow-line-track"><div class="flow-line-fill" id="flowFill"></div></div>
+      <div class="flow-steps">
+        <div class="flow-step"><span class="idx">01</span><div class="flow-num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div><h4>Equipamento</h4><p>Cada máquina se torna um ponto de dados da academia.</p></div>
+        <div class="flow-step"><span class="idx">02</span><div class="flow-num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12a8 8 0 0 1 16 0"/><path d="M7.5 12a4.5 4.5 0 0 1 9 0"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></div><h4>Tag FitTouch</h4><p>NFC e QR Code instalados discretamente no equipamento.</p></div>
+        <div class="flow-step"><span class="idx">03</span><div class="flow-num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6" y="2" width="12" height="20" rx="3"/><line x1="10" y1="19" x2="14" y2="19"/></svg></div><h4>Celular</h4><p>Um toque ou leitura, direto do navegador, sem instalar nada.</p></div>
+        <div class="flow-step"><span class="idx">04</span><div class="flow-num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg></div><h4>Página inteligente</h4><p>Execução, vídeo, séries e contraindicações daquele equipamento.</p></div>
+        <div class="flow-step"><span class="idx">05</span><div class="flow-num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg></div><h4>Inteligência Artificial</h4><p>Perguntas específicas respondidas com o conteúdo aprovado pela academia.</p></div>
+        <div class="flow-step"><span class="idx">06</span><div class="flow-num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg></div><h4>Aluno</h4><p>Treina com autonomia, segurança e orientação constante.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- PLANOS -->
+<section id="planos">
+  <div class="wrap">
+    <div class="section-head center fade-up" style="margin-left:auto;margin-right:auto;">
+      <span class="eyebrow">Planos</span>
+      <h2>Cresça no ritmo da sua academia.</h2>
+      <p style="margin-left:auto;margin-right:auto;">Do primeiro estúdio à rede com múltiplas unidades.</p>
+    </div>
+    <div class="plans">
+      <div class="plan fade-up">
+        <h4>Starter</h4>
+        <p class="desc">Para academias e estúdios começando a digitalizar equipamentos.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>Até 20 equipamentos com tag</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>Páginas inteligentes ilimitadas</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>Painel básico de acessos</li>
+        </ul>
+        <a href="#contato" class="btn btn-ghost">Falar com o time</a>
+      </div>
+      <div class="plan highlight fade-up">
+        <h4>Professional</h4>
+        <p class="desc">Para academias com múltiplos professores e alto volume de alunos.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>Equipamentos ilimitados</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>IA especializada por equipamento</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>Gamificação e avaliação física</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>Domínio e marca personalizados</li>
+        </ul>
+        <a href="#contato" class="btn btn-primary">Falar com o time</a>
+      </div>
+      <div class="plan fade-up">
+        <h4>Enterprise</h4>
+        <p class="desc">Para redes com múltiplas unidades e integrações próprias.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>Multi-unidade e multi-marca</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>API dedicada e integrações</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>SLA e suporte prioritário</li>
+        </ul>
+        <a href="#contato" class="btn btn-ghost">Falar com o time</a>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- CTA + CONTATO -->
+<section id="contato">
+  <div class="wrap">
+    <div class="cta-panel fade-up" style="margin-bottom:64px;">
+      <h2>Sua academia, redefinida pelo toque.</h2>
+      <p>Agende uma demonstração e veja o FitTouch funcionando em um equipamento real, em menos de 5 minutos.</p>
+      <a href="#form" class="btn btn-primary">Solicitar demonstração</a>
+    </div>
+ 
+    <div class="contact-box" id="form">
+      <div class="fade-up">
+        <span class="eyebrow">Contato</span>
+        <h2 style="margin-top:14px;">Vamos conversar sobre a sua academia.</h2>
+        <p style="color:var(--text-muted);margin-top:14px;line-height:1.65;font-size:15px;">Conte um pouco sobre sua academia ou estúdio. Nosso time responde em até 1 dia útil.</p>
+      </div>
+      <form id="contactForm" class="fade-up">
+        <input type="text" placeholder="Nome" required>
+        <input type="text" placeholder="Academia / estúdio" required>
+        <input type="email" placeholder="E-mail" required>
+        <textarea rows="3" placeholder="Quantos equipamentos você tem hoje?"></textarea>
+        <button type="submit" class="btn btn-primary" style="margin-top:4px;">Enviar solicitação</button>
+        <div class="form-success" id="formSuccess">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+          Recebemos sua solicitação. Entraremos em contato em breve.
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- MODAL DE HISTÓRICO DE TREINO DO ALUNO -->
+<div id="modal-history" class="modal-overlay hidden">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>📜 Meu Histórico de Treino</h3>
+      <button id="btn-close-modal" class="btn-close">&times;</button>
+    </div>
+    <ul id="history-list" class="history-list"></ul>
+  </div>
+</div>
+ 
+<footer>
+  <div class="wrap">
+    <div class="footer-top">
+      <div>
+        <div class="brand" style="margin-bottom:14px;">
+          <svg class="brand-mark" viewBox="0 0 32 32" fill="none">
+            <rect x="3" y="3" width="26" height="26" rx="8" fill="#181C24" stroke="#6E5BFF" stroke-opacity="0.5"/>
+            <circle cx="16" cy="16" r="3" fill="#22E6C0"/>
+            <circle cx="16" cy="16" r="8" stroke="#6E5BFF" stroke-width="1.4" opacity="0.6"/>
+          </svg>
+          <div class="brand-text"><span class="name">FitTouch</span><span class="company">VenVelo Hub Tech</span></div>
+        </div>
+        <p style="font-size:13px;color:var(--text-dim);max-width:260px;">Aproxime-se da informação.</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h5>Demonstrações Oficiais</h5>
+          <a href="academia_hermes.html" target="_blank" style="color:#D4AF37; font-weight:bold;">🏛️ Academia Hermes (Cadeira Extensora)</a>
+          <a href="academia_corpus.html" target="_blank" style="color:#FF5E1A; font-weight:bold;">🍊 Academia Corpus Quality</a>
+          <a href="light_app.html" target="_blank" style="color:var(--teal); font-weight:bold;">🌿 Edição Pastel Light</a>
+        </div>
+        <div class="footer-col">
+          <h5>Empresa</h5>
+          <a href="#">VenVelo Hub Tech</a>
+          <a href="#contato">Contato</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 VenVelo Hub Tech. Todos os direitos reservados.</span>
+      <span>Tecnologia que conecta pessoas, dados e inovação.</span>
+    </div>
+  </div>
+</footer>
+ 
+<script src="app.js"></script>
+
+</body>
+</html>

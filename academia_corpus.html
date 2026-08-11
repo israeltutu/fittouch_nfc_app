@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Corpus Quality — FitTouch NFC App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --corpus-orange: #FF5E1A;
+    --corpus-orange-bright: #FF6B00;
+    --corpus-orange-soft: rgba(255, 94, 26, 0.16);
+    --corpus-orange-glow: rgba(255, 94, 26, 0.35);
+    --corpus-black: #0B0D10;
+    --corpus-surface: #14171D;
+    --corpus-surface-2: #1B2028;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 94, 26, 0.3);
+    --text: #F3F4F8;
+    --text-muted: #9DA3B4;
+    --text-dim: #656C7E;
+    --amber-led: #FFB703;
+    --radius-lg: 24px;
+    --radius-md: 16px;
+    --radius-sm: 10px;
+    --ease: cubic-bezier(.16,1,.3,1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { min-height: 100vh; background: var(--corpus-black); color: var(--text); font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+
+  .hidden { display: none !important; }
+
+  .noise {
+    position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+  }
+  .led-glow-bg {
+    position: fixed; top: -100px; left: 50%; transform: translateX(-50%);
+    width: 360px; height: 360px; background: radial-gradient(circle, var(--corpus-orange-glow), transparent 70%);
+    filter: blur(80px); opacity: 0.6; pointer-events: none; z-index: 1;
+  }
+
+  .app-container {
+    max-width: 480px; margin: 0 auto; min-height: 100vh;
+    background: var(--corpus-surface); border-left: 1px solid var(--border); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; position: relative; z-index: 2;
+    box-shadow: 0 0 50px rgba(255, 94, 26, 0.15);
+  }
+
+  .simulator-bar {
+    background: #08090C; border-bottom: 1px solid var(--border-strong);
+    padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px;
+  }
+  .simulator-bar select {
+    background: var(--corpus-surface-2); color: var(--text); border: 1px solid var(--border-strong);
+    padding: 6px 10px; border-radius: 8px; font-size: 11px; outline: none; flex: 1;
+  }
+
+  .corpus-header {
+    padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--border); background: rgba(20,23,29,0.9); backdrop-filter: blur(16px);
+  }
+  
+  .corpus-logo-badge { display: flex; align-items: center; gap: 10px; }
+  .corpus-emblem {
+    width: 38px; height: 38px; border-radius: 10px; background: #000;
+    border: 1.5px solid var(--corpus-orange); display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 12px var(--corpus-orange-glow);
+  }
+  .corpus-emblem svg { width: 24px; height: 24px; fill: var(--corpus-orange); }
+
+  .corpus-brand-text strong { display: block; font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 0.04em; color: #fff; }
+  .corpus-brand-text span { font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.1em; color: var(--corpus-orange); text-transform: uppercase; font-weight: 600; }
+
+  .nfc-tag-chip {
+    font-family: 'IBM Plex Mono', monospace; font-size: 9px; color: var(--corpus-orange);
+    padding: 4px 8px; border-radius: 100px; background: var(--corpus-orange-soft);
+    border: 1px solid var(--border-strong); display: flex; align-items: center; gap: 5px; font-weight: 600;
+  }
+  .nfc-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--corpus-orange); box-shadow: 0 0 8px var(--corpus-orange); animation: pulseOrange 1.8s infinite; }
+  @keyframes pulseOrange { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+  .video-container { position: relative; background: #000; border-bottom: 1px solid var(--border-strong); text-align: center; }
+  #exercise-canvas { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  .video-overlay {
+    position: absolute; bottom: 8px; left: 8px; right: 8px;
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(11,13,16,0.88); backdrop-filter: blur(10px);
+    padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border-strong); font-size: 10.5px;
+  }
+  .btn-toggle-anim {
+    background: var(--corpus-orange); color: #000; border: none; padding: 4px 10px;
+    border-radius: 100px; cursor: pointer; font-size: 10.5px; font-weight: 700;
+    box-shadow: 0 0 10px var(--corpus-orange-glow);
+  }
+
+  .machine-meta { padding: 14px 16px 10px; }
+  .category-tag { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--corpus-orange); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+  .machine-meta h1 { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; margin-top: 2px; color: #fff; }
+
+  /* FIX CRÍTICO: ABAS RESPONSIVAS AJUSTADAS PARA MOSTRAR TODAS AS 5 ABAS SEMPRE */
+  .nav-tabs {
+    display: flex; justify-content: space-between; align-items: center; gap: 2px; padding: 6px 10px;
+    border-bottom: 1px solid var(--border); background: var(--corpus-black);
+  }
+  .tab-item {
+    background: none; border: none; color: var(--text-muted); font-size: 11px;
+    padding: 8px 5px; cursor: pointer; border-bottom: 2px solid transparent; transition: all .2s; white-space: nowrap; text-align: center; flex: 1;
+  }
+  .tab-item.active { color: var(--corpus-orange); border-bottom-color: var(--corpus-orange); font-weight: 700; }
+  .tab-item.ai-tab {
+    color: #fff; background: var(--corpus-orange-soft); border-radius: 6px; border: 1px solid var(--corpus-orange); font-weight: 700; padding: 6px 4px;
+  }
+  .tab-item.ai-tab.active { background: var(--corpus-orange); color: #000; }
+
+  .pwa-body { padding: 16px; flex: 1; }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  .step-ol { padding-left: 18px; font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+  .step-ol li { margin-bottom: 8px; }
+
+  .setting-card {
+    background: var(--corpus-surface-2); border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+    padding: 14px; font-size: 13px; color: var(--corpus-orange); line-height: 1.55; font-weight: 500;
+  }
+
+  .muscle-badge-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .muscle-badge {
+    padding: 5px 12px; border-radius: 100px; font-size: 11.5px; font-weight: 500;
+    background: var(--corpus-surface-2); border: 1px solid var(--border); color: var(--text);
+  }
+  .muscle-badge.primary { background: var(--corpus-orange-soft); border-color: var(--corpus-orange); color: #fff; font-weight: 600; }
+
+  .stepper-box {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    background: var(--corpus-surface-2); padding: 14px; border-radius: var(--radius-md); border: 1px solid var(--border-strong); margin-bottom: 12px;
+  }
+  .stepper-btn {
+    background: var(--corpus-black); border: 1px solid var(--border-strong); color: var(--text);
+    width: 40px; height: 40px; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer;
+  }
+  .stepper-input {
+    background: var(--corpus-black); border: 1px solid var(--border-strong); color: var(--corpus-orange);
+    width: 85px; height: 40px; text-align: center; border-radius: 8px; font-size: 20px; font-weight: bold; font-family: 'Space Grotesk', sans-serif;
+  }
+  .weight-last { display: block; text-align: center; font-size: 11.5px; color: var(--text-dim); margin-top: 6px; }
+
+  .series-box h4 { font-size: 13px; margin-bottom: 8px; }
+  .series-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .series-item {
+    background: var(--corpus-surface-2); border: 1px solid var(--border); padding: 8px 10px;
+    border-radius: 100px; font-size: 11.5px; color: var(--text-muted); cursor: pointer; text-align: center; transition: all .2s;
+  }
+  .series-item.checked { background: var(--corpus-orange-soft); border-color: var(--corpus-orange); color: var(--corpus-orange); font-weight: 700; }
+
+  .ai-chat-box {
+    background: var(--corpus-surface-2); border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+    padding: 14px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .ai-chat-messages { min-height: 120px; max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .chat-msg { padding: 10px 12px; border-radius: 10px; font-size: 12.5px; line-height: 1.5; }
+  .chat-msg.ai { background: linear-gradient(160deg, rgba(255,94,26,0.15), rgba(255,183,3,0.08)); border: 1px solid var(--border-strong); color: var(--text); }
+  .chat-msg.user { background: var(--corpus-black); border: 1px solid var(--border-strong); align-self: flex-end; color: var(--corpus-orange); }
+  .ai-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ai-chip-btn {
+    background: var(--corpus-black); border: 1px solid var(--border-strong); color: var(--text-muted);
+    font-size: 10.5px; padding: 4px 9px; border-radius: 100px; cursor: pointer; transition: all .2s;
+  }
+  .ai-chip-btn:hover { border-color: var(--corpus-orange); color: #fff; }
+  .ai-input-bar { display: flex; gap: 6px; }
+  .ai-input-bar input {
+    flex: 1; background: var(--corpus-black); border: 1px solid var(--border-strong); border-radius: 100px;
+    padding: 8px 14px; color: var(--text); font-size: 12px; outline: none;
+  }
+
+  .btn-corpus {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 13px;
+    padding: 10px 16px; border-radius: 100px; cursor: pointer; border: none;
+    transition: transform .25s var(--ease), box-shadow .25s var(--ease);
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .btn-corpus-primary { background: linear-gradient(120deg, var(--corpus-orange), var(--amber-led)); color: #000; box-shadow: 0 0 15px var(--corpus-orange-soft); }
+  .btn-corpus-primary:hover { box-shadow: 0 0 25px var(--corpus-orange-glow); transform: translateY(-1px); }
+  .btn-corpus-secondary { background: var(--corpus-surface-2); color: var(--text); border: 1px solid var(--border-strong); }
+
+  .pwa-footer {
+    position: sticky; bottom: 0; background: rgba(14,17,22,0.95); backdrop-filter: blur(16px);
+    border-top: 1px solid var(--border-strong); padding: 10px 16px; display: flex; gap: 8px; z-index: 10;
+  }
+  .btn-block { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px; border-radius: 100px; font-weight: 700; font-size: 12px; cursor: pointer; border: none; text-transform: uppercase; }
+
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .modal-box { background: var(--corpus-surface); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); width: 100%; max-width: 400px; padding: 20px; box-shadow: 0 30px 60px rgba(0,0,0,0.9); }
+  .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .modal-top h3 { font-family: 'Space Grotesk', sans-serif; font-size: 17px; color: var(--corpus-orange); }
+  .close-btn { background: none; border: none; color: var(--text-muted); font-size: 22px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div class="noise"></div>
+<div class="led-glow-bg"></div>
+
+<div class="app-container">
+  
+  <div class="simulator-bar">
+    <span>📍 Tag NFC:</span>
+    <select id="sim-machine-select">
+      <option value="leg_press">🦵 Leg Press 45º (CORPUS-NFC-04)</option>
+      <option value="supino_reto">💪 Supino Reto Olímpico (CORPUS-NFC-02)</option>
+      <option value="lat_pulldown">🏋️ Puxada Alta / Lat Pulldown (CORPUS-NFC-03)</option>
+      <option value="cadeira_extensora">🦵 Cadeira Extensora (CORPUS-NFC-01)</option>
+    </select>
+  </div>
+
+  <header class="corpus-header">
+    <div class="corpus-logo-badge">
+      <div class="corpus-emblem">
+        <svg viewBox="0 0 100 100">
+          <path d="M50,15 L57,27 L43,27 Z" />
+          <circle cx="50" cy="18" r="7" />
+          <path d="M50,28 C35,28 20,38 12,48 L22,54 C30,46 40,38 50,38 C60,38 70,46 78,54 L88,48 C80,38 65,28 50,28 Z" />
+          <path d="M40,38 L60,38 L55,62 L45,62 Z" />
+          <polygon points="10,42 16,38 22,42 22,50 16,54 10,50" />
+          <polygon points="78,42 84,38 90,42 90,50 84,54 78,50" />
+        </svg>
+      </div>
+      <div class="corpus-brand-text">
+        <strong>CORPUS QUALITY</strong>
+        <span>Academia • Treino NFC</span>
+      </div>
+    </div>
+    <div class="nfc-tag-chip">
+      <span class="nfc-dot"></span>
+      <span id="header-nfc-code">CORPUS-NFC-04</span>
+    </div>
+  </header>
+
+  <div class="video-container">
+    <canvas id="exercise-canvas" width="360" height="220"></canvas>
+    <div class="video-overlay">
+      <span id="trainer-label">🎥 Prof. Lucas (Personal Corpus)</span>
+      <button id="btn-anim-toggle" class="btn-toggle-anim">⏸️ Pausar</button>
+    </div>
+  </div>
+
+  <div class="machine-meta">
+    <span class="category-tag" id="machine-cat">Quadríceps & Glúteos</span>
+    <h1 id="machine-title">Leg Press 45º Articulado</h1>
+  </div>
+
+  <!-- TODAS AS 5 ABAS VISÍVEIS DE MANEIRA RESPONSIVA -->
+  <nav class="nav-tabs">
+    <button class="tab-item active" data-target="tab-exec">💪 Execução</button>
+    <button class="tab-item" data-target="tab-reg">⚙️ Ajuste</button>
+    <button class="tab-item" data-target="tab-musc">🎯 Músculos</button>
+    <button class="tab-item" data-target="tab-weight">📊 Carga</button>
+    <button class="tab-item ai-tab" data-target="tab-ai">🤖 IA Corpus</button>
+  </nav>
+
+  <main class="pwa-body">
+    
+    <div class="tab-pane active" id="tab-exec">
+      <h3 style="font-size: 14px; margin-bottom: 10px; font-family:'Space Grotesk',sans-serif; color:var(--corpus-orange);">Passo a Passo de Segurança:</h3>
+      <ol class="step-ol" id="steps-list"></ol>
+    </div>
+
+    <div class="tab-pane" id="tab-reg">
+      <h3 style="font-size: 14px; margin-bottom: 10px; font-family:'Space Grotesk',sans-serif; color:var(--corpus-orange);">Ajuste Biomecânico Recomendado:</h3>
+      <div class="setting-card" id="setting-text"></div>
+    </div>
+
+    <div class="tab-pane" id="tab-musc">
+      <h3 style="font-size: 14px; margin-bottom: 10px; font-family:'Space Grotesk',sans-serif; color:var(--corpus-orange);">Músculos Ativados no Exercício:</h3>
+      <div class="muscle-badge-list" id="muscles-list"></div>
+    </div>
+
+    <div class="tab-pane" id="tab-weight">
+      <h3 style="font-size: 14px; margin-bottom: 10px; font-family:'Space Grotesk',sans-serif; color:var(--corpus-orange);">Registrar Carga de Hoje:</h3>
+      <div class="stepper-box">
+        <button class="stepper-btn" id="btn-minus">-5</button>
+        <input type="number" id="input-weight" class="stepper-input" value="160">
+        <span style="font-weight:bold; font-size:15px; color:var(--corpus-orange);">kg</span>
+        <button class="stepper-btn" id="btn-plus">+5</button>
+      </div>
+      <span class="weight-last" id="weight-history-label">Último treino: 140 kg</span>
+      <button id="btn-save-load" class="btn-block btn-corpus-primary" style="margin-top: 12px;">✅ Salvar Treino na Corpus</button>
+
+      <div class="series-box" style="margin-top: 16px;">
+        <h4 style="color:var(--text-muted);">Marcar Séries Concluídas:</h4>
+        <div class="series-grid">
+          <div class="series-item">1ª Série (12 reps)</div>
+          <div class="series-item">2ª Série (12 reps)</div>
+          <div class="series-item">3ª Série (10 reps)</div>
+          <div class="series-item">4ª Série (8 reps)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-pane" id="tab-ai">
+      <h3 style="font-size: 14px; margin-bottom: 10px; font-family:'Space Grotesk',sans-serif; color:var(--amber-led);">🤖 Assistente IA Corpus Quality:</h3>
+      <div class="ai-chat-box">
+        <div class="ai-chat-messages" id="chat-messages">
+          <div class="chat-msg ai">
+            Olá! Sou a IA da <strong>Academia Corpus Quality</strong> calibrada para o <strong id="chat-machine-name">Leg Press 45º</strong>. Como posso te orientar sobre postura, carga ou adaptação de treino?
+          </div>
+        </div>
+        <div class="ai-chips">
+          <button class="ai-chip-btn">Dor no joelho?</button>
+          <button class="ai-chip-btn">Posição dos pés?</button>
+          <button class="ai-chip-btn">Qual peso usar?</button>
+        </div>
+        <div class="ai-input-bar">
+          <input type="text" id="chat-input" placeholder="Digite sua dúvida...">
+          <button id="btn-send-chat" class="btn-corpus btn-corpus-primary" style="padding: 0 14px; font-size: 11px;">Enviar</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="pwa-footer">
+    <button class="btn-block btn-corpus-secondary" id="btn-open-hist">📜 Histórico</button>
+    <button class="btn-block btn-corpus-primary" id="btn-help-trainer">🚨 Chamar Instrutor Corpus</button>
+  </footer>
+
+</div>
+
+<div id="modal-hist" class="modal-bg hidden">
+  <div class="modal-box">
+    <div class="modal-top">
+      <h3>📜 Histórico Corpus Quality</h3>
+      <button id="btn-close-hist" class="close-btn">&times;</button>
+    </div>
+    <ul id="hist-ul" style="list-style:none; display:flex; flex-direction:column; gap:10px;"></ul>
+  </div>
+</div>
+
+<script>
+const machines = {
+  leg_press: {
+    name: "Leg Press 45º Articulado",
+    cat: "Quadríceps & Glúteos",
+    tag: "CORPUS-NFC-04",
+    setting: "Ajuste o encosto das costas no ângulo 3 para manter a coluna lombar colada no banco durante toda a extensão.",
+    steps: [
+      "Posicione os pés no centro da plataforma na largura dos ombros.",
+      "Destrave os manípulos laterais de segurança Corpus.",
+      "Flexione os joelhos controladamente até formar 90 graus.",
+      "Empurre com a força dos calcanhares mantendo a respiração contínua."
+    ],
+    muscles: [
+      { name: "Quadríceps (Foco)", primary: true },
+      { name: "Glúteo Máximo", primary: false },
+      { name: "Isquiotibiais", primary: false }
+    ],
+    defaultWeight: 160,
+    lastWeight: 140
+  },
+  supino_reto: {
+    name: "Supino Reto Olímpico",
+    cat: "Peitoral & Tríceps",
+    tag: "CORPUS-NFC-02",
+    setting: "Ajuste a altura dos suportes para retirar a barra com cotovelos levemente flexionados e escápulas fechadas.",
+    steps: [
+      "Deite no banco firme mantendo os pés plantados no chão.",
+      "Segure a barra com pegada simétrica um pouco mais larga que os ombros.",
+      "Desça a barra devagar até tocar suavemente a linha média do peitoral.",
+      "Empurre firme para o teto soltando o ar na subida."
+    ],
+    muscles: [
+      { name: "Peitoral Maior (Foco)", primary: true },
+      { name: "Deltoide Anterior", primary: false },
+      { name: "Tríceps Braquial", primary: false }
+    ],
+    defaultWeight: 70,
+    lastWeight: 65
+  },
+  lat_pulldown: {
+    name: "Puxada Alta / Lat Pulldown",
+    cat: "Dorsais & Bíceps",
+    tag: "CORPUS-NFC-03",
+    setting: "Ajuste o rolo de fixação das coxas para manter o corpo firme sem folga no banco.",
+    steps: [
+      "Segure a barra com pegada aberta e palmas para a frente.",
+      "Sente-se e trave as coxas sob o rolo de apoio.",
+      "Puxe a barra em direção ao peito alto estufando a caixa torácica.",
+      "Retorne controlando até esticar as dorsais sem tranco."
+    ],
+    muscles: [
+      { name: "Latíssimo do Dorso (Foco)", primary: true },
+      { name: "Bíceps Braquial", primary: false }
+    ],
+    defaultWeight: 55,
+    lastWeight: 50
+  },
+  cadeira_extensora: {
+    name: "Cadeira Extensora",
+    cat: "Quadríceps Isolado",
+    tag: "CORPUS-NFC-01",
+    setting: "Alinhe o eixo da máquina com a linha lateral dos seus joelhos.",
+    steps: [
+      "Ajuste o rolo inferior logo acima dos tornozelos.",
+      "Segure as manoplas de apoio e mantenha as costas firmes no encosto.",
+      "Extenda os joelhos até a horizontal segurando 1 segundo no topo."
+    ],
+    muscles: [
+      { name: "Reto Femoral (Foco)", primary: true },
+      { name: "Vasto Lateral & Medial", primary: true }
+    ],
+    defaultWeight: 45,
+    lastWeight: 40
+  }
+};
+
+let currentMachineKey = 'leg_press';
+let animTime = 0;
+let isAnimating = true;
+let workoutHistory = [
+  { date: "Ontem, 18:30", gym: "Corpus Quality", machine: "Leg Press 45º", weight: "140 kg" }
+];
+
+document.addEventListener('DOMContentLoaded', () => {
+  setupTabs();
+  setupMachineSelector();
+  setupWeightLogger();
+  setupSeriesCheck();
+  setupAIChat();
+  setupHistoryModal();
+  renderMachine(currentMachineKey);
+  startMotionEngine();
+});
+
+function setupMachineSelector() {
+  const select = document.getElementById('sim-machine-select');
+  select.addEventListener('change', (e) => {
+    currentMachineKey = e.target.value;
+    renderMachine(currentMachineKey);
+  });
+}
+
+function renderMachine(key) {
+  const m = machines[key];
+  if (!m) return;
+
+  document.getElementById('header-nfc-code').textContent = m.tag;
+  document.getElementById('machine-cat').textContent = m.cat;
+  document.getElementById('machine-title').textContent = m.name;
+  document.getElementById('setting-text').textContent = m.setting;
+  document.getElementById('chat-machine-name').textContent = m.name;
+
+  const stepsUl = document.getElementById('steps-list');
+  stepsUl.innerHTML = '';
+  m.steps.forEach(s => {
+    const li = document.createElement('li');
+    li.textContent = s;
+    stepsUl.appendChild(li);
+  });
+
+  const muscDiv = document.getElementById('muscles-list');
+  muscDiv.innerHTML = '';
+  m.muscles.forEach(item => {
+    const span = document.createElement('span');
+    span.className = `muscle-badge ${item.primary ? 'primary' : ''}`;
+    span.textContent = item.name;
+    muscDiv.appendChild(span);
+  });
+
+  document.getElementById('input-weight').value = m.defaultWeight;
+  document.getElementById('weight-history-label').textContent = `Último treino: ${m.lastWeight} kg`;
+}
+
+function setupTabs() {
+  document.querySelectorAll('.tab-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-item').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.target).classList.add('active');
+    });
+  });
+}
+
+function setupWeightLogger() {
+  const input = document.getElementById('input-weight');
+  document.getElementById('btn-minus').addEventListener('click', () => {
+    let v = parseInt(input.value) || 0;
+    if (v >= 5) input.value = v - 5;
+  });
+  document.getElementById('btn-plus').addEventListener('click', () => {
+    let v = parseInt(input.value) || 0;
+    input.value = v + 5;
+  });
+  document.getElementById('btn-save-load').addEventListener('click', () => {
+    const val = input.value + ' kg';
+    const m = machines[currentMachineKey];
+    workoutHistory.unshift({
+      date: "Hoje, " + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}),
+      gym: "Corpus Quality",
+      machine: m.name,
+      weight: val
+    });
+    m.lastWeight = parseInt(input.value);
+    document.getElementById('weight-history-label').textContent = `Último treino: ${val}`;
+    alert(`🍊 CORPUS QUALITY:\n\nTreino salvo com sucesso! Carga de ${val} registrada na sua ficha.`);
+  });
+}
+
+function setupSeriesCheck() {
+  document.querySelectorAll('.series-item').forEach(item => {
+    item.addEventListener('click', () => {
+      item.classList.toggle('checked');
+    });
+  });
+}
+
+function setupAIChat() {
+  const input = document.getElementById('chat-input');
+  const btn = document.getElementById('btn-send-chat');
+  const messages = document.getElementById('chat-messages');
+
+  async function send(txt) {
+    if (!txt.trim()) return;
+
+    const userDiv = document.createElement('div');
+    userDiv.className = 'chat-msg user';
+    userDiv.textContent = txt;
+    messages.appendChild(userDiv);
+    input.value = '';
+    messages.scrollTop = messages.scrollHeight;
+
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: txt,
+          gymName: "Academia Corpus Quality",
+          equipmentName: machines[currentMachineKey].name,
+          setting: machines[currentMachineKey].setting
+        })
+      });
+      const data = await res.json();
+      
+      const aiDiv = document.createElement('div');
+      aiDiv.className = 'chat-msg ai';
+      aiDiv.innerHTML = data.reply || "Mantenha a execução firme e com movimento controlado!";
+      messages.appendChild(aiDiv);
+      messages.scrollTop = messages.scrollHeight;
+    } catch (err) {
+      setTimeout(() => {
+        const aiDiv = document.createElement('div');
+        aiDiv.className = 'chat-msg ai';
+        const mName = machines[currentMachineKey].name;
+        if (txt.toLowerCase().includes('dor') || txt.toLowerCase().includes('joelho')) {
+          aiDiv.innerHTML = `No <strong>${mName}</strong>: Na Academia Corpus orientamos reduzir a carga e não ultrapassar 90º nos joelhos.<br><small style="color:var(--corpus-orange);">🍊 Acionando a equipe de instrutores da Corpus Quality.</small>`;
+        } else {
+          aiDiv.innerHTML = `Excelente foco no <strong>${mName}</strong>! Execute com movimento controlado.`;
+        }
+        messages.appendChild(aiDiv);
+        messages.scrollTop = messages.scrollHeight;
+      }, 500);
+    }
+  }
+
+  btn.addEventListener('click', () => send(input.value));
+  input.addEventListener('keypress', (e) => { if (e.key === 'Enter') send(input.value); });
+  document.querySelectorAll('.ai-chip-btn').forEach(c => {
+    c.addEventListener('click', () => send(c.textContent));
+  });
+
+  document.getElementById('btn-help-trainer').addEventListener('click', () => {
+    alert("🚨 CHAMADO CORPUS QUALITY!\n\nAlerta enviado para o smartwatch do instrutor de plantão no salão da Academia Corpus Quality!");
+  });
+}
+
+function setupHistoryModal() {
+  const modal = document.getElementById('modal-hist');
+  const closeBtn = document.getElementById('btn-close-hist');
+  const openBtn = document.getElementById('btn-open-hist');
+
+  openBtn.addEventListener('click', () => {
+    const ul = document.getElementById('hist-ul');
+    ul.innerHTML = '';
+    workoutHistory.forEach(h => {
+      const li = document.createElement('li');
+      li.style.cssText = "background:var(--corpus-surface-2); padding:12px; border-radius:10px; display:flex; justify-content:space-between; font-size:12px; border:1px solid var(--border);";
+      li.innerHTML = `<div><strong style="color:#fff;">${h.machine}</strong> (${h.weight})<br><small style="color:var(--text-dim);">${h.date}</small></div><span style="color:var(--corpus-orange); font-weight:bold;">✓ Salvo</span>`;
+      ul.appendChild(li);
+    });
+    modal.classList.remove('hidden');
+  });
+
+  closeBtn.addEventListener('click', () => {
+    modal.classList.add('hidden');
+  });
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) modal.classList.add('hidden');
+  });
+}
+
+function startMotionEngine() {
+  const canvas = document.getElementById('exercise-canvas');
+  const ctx = canvas ? canvas.getContext('2d') : null;
+  const btn = document.getElementById('btn-anim-toggle');
+
+  if (btn) {
+    btn.addEventListener('click', () => {
+      isAnimating = !isAnimating;
+      btn.textContent = isAnimating ? "⏸️ Pausar" : "▶️ Play";
+    });
+  }
+
+  function renderLoop() {
+    if (isAnimating) {
+      animTime += 0.04;
+      if (ctx) drawFrame(ctx, canvas);
+    }
+    requestAnimationFrame(renderLoop);
+  }
+  requestAnimationFrame(renderLoop);
+}
+
+function drawFrame(ctx, canvas) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  
+  ctx.strokeStyle = 'rgba(255, 94, 26, 0.06)'; ctx.lineWidth = 1;
+  for (let x = 0; x < canvas.width; x += 30) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+  }
+  for (let y = 0; y < canvas.height; y += 30) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+  }
+
+  const progress = (Math.sin(animTime) + 1) / 2;
+
+  if (currentMachineKey === 'leg_press') drawLegPress(ctx, progress);
+  else if (currentMachineKey === 'supino_reto') drawSupino(ctx, progress);
+  else if (currentMachineKey === 'lat_pulldown') drawLat(ctx, progress);
+  else if (currentMachineKey === 'cadeira_extensora') drawExtensora(ctx, progress);
+}
+
+function drawLegPress(ctx, progress) {
+  const originX = 140, originY = 320;
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 14;
+  ctx.beginPath(); ctx.moveTo(originX - 60, originY); ctx.lineTo(originX + 80, originY - 100); ctx.stroke();
+
+  const sledDist = 80 + progress * 70;
+  const sledX = originX + sledDist, sledY = originY - sledDist;
+  ctx.strokeStyle = '#FF5E1A'; ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.moveTo(sledX - 30, sledY - 30); ctx.lineTo(sledX + 30, sledY + 30); ctx.stroke();
+
+  const hipX = originX + 20, hipY = originY - 30;
+  const kneeX = hipX + 40 - progress * 30, kneeY = hipY - 60 + progress * 10;
+  const footX = sledX - 5, footY = sledY + 5;
+
+  ctx.fillStyle = '#F3F4F8'; ctx.beginPath(); ctx.arc(hipX - 45, hipY - 50, 14, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#F3F4F8'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(hipX - 35, hipY - 40); ctx.lineTo(hipX, hipY); ctx.stroke();
+
+  ctx.strokeStyle = progress > 0.4 ? '#FFB703' : '#FF5E1A'; ctx.lineWidth = 8;
+  ctx.beginPath(); ctx.moveTo(hipX, hipY); ctx.lineTo(kneeX, kneeY); ctx.stroke();
+  ctx.strokeStyle = '#FF5E1A'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(kneeX, kneeY); ctx.lineTo(footX, footY); ctx.stroke();
+}
+
+function drawSupino(ctx, progress) {
+  const originX = 180, originY = 240;
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 14;
+  ctx.beginPath(); ctx.moveTo(originX - 100, originY); ctx.lineTo(originX + 100, originY); ctx.stroke();
+
+  const barY = originY - 120 + progress * 60;
+  ctx.strokeStyle = '#FF5E1A'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(originX - 120, barY); ctx.lineTo(originX + 120, barY); ctx.stroke();
+  ctx.fillStyle = '#FFB703';
+  ctx.fillRect(originX - 125, barY - 25, 12, 50); ctx.fillRect(originX + 113, barY - 25, 12, 50);
+
+  ctx.fillStyle = '#F3F4F8'; ctx.beginPath(); ctx.arc(originX - 70, originY - 15, 14, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#F3F4F8'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(originX - 60, originY - 10); ctx.lineTo(originX + 50, originY - 10); ctx.stroke();
+
+  ctx.strokeStyle = progress < 0.5 ? '#FFB703' : '#FF5E1A'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(originX, originY - 10); ctx.lineTo(originX - 20, barY + 30); ctx.lineTo(originX - 20, barY); ctx.stroke();
+}
+
+function drawLat(ctx, progress) {
+  const originX = 300;
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 8;
+  ctx.beginPath(); ctx.moveTo(originX - 80, 50); ctx.lineTo(originX + 60, 50); ctx.lineTo(originX + 60, 320); ctx.stroke();
+
+  const barY = 70 + progress * 75;
+  ctx.strokeStyle = '#9DA3B4'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(originX, 50); ctx.lineTo(originX, barY); ctx.stroke();
+  ctx.strokeStyle = '#FF5E1A'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(originX - 70, barY); ctx.lineTo(originX + 70, barY); ctx.stroke();
+
+  const headX = originX, headY = 170;
+  ctx.fillStyle = '#F3F4F8'; ctx.beginPath(); ctx.arc(headX, headY, 14, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#F3F4F8'; ctx.lineWidth = 8;
+  ctx.beginPath(); ctx.moveTo(headX, headY + 14); ctx.lineTo(headX, headY + 80); ctx.stroke();
+
+  ctx.strokeStyle = progress > 0.5 ? '#FFB703' : '#FF5E1A'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(headX, headY + 30); ctx.lineTo(originX - 45, barY + 10); ctx.lineTo(originX - 60, barY); ctx.stroke();
+}
+
+function drawExtensora(ctx, progress) {
+  const originX = 260, originY = 220;
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 12;
+  ctx.beginPath(); ctx.moveTo(originX - 80, originY - 90); ctx.lineTo(originX - 80, originY); ctx.lineTo(originX + 20, originY); ctx.stroke();
+
+  const pivotX = originX + 20, pivotY = originY;
+  const angle = (Math.PI / 2) - (progress * (Math.PI / 2.2));
+  const shinLen = 90;
+  const footX = pivotX + Math.cos(angle) * shinLen, footY = pivotY + Math.sin(angle) * shinLen;
+
+  ctx.fillStyle = '#F3F4F8'; ctx.beginPath(); ctx.arc(originX - 80, originY - 115, 14, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = progress > 0.5 ? '#FFB703' : '#FF5E1A'; ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.moveTo(originX - 70, originY - 10); ctx.lineTo(pivotX, pivotY); ctx.stroke();
+  ctx.strokeStyle = '#FF5E1A'; ctx.lineWidth = 8;
+  ctx.beginPath(); ctx.moveTo(pivotX, pivotY); ctx.lineTo(footX, footY); ctx.stroke();
+  ctx.fillStyle = '#FF5E1A'; ctx.beginPath(); ctx.arc(footX, footY, 10, 0, Math.PI * 2); ctx.fill();
+}
+</script>
+</body>
+</html>
